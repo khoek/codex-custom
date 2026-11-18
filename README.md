@@ -1,7 +1,7 @@
 # codex-custom
 
 This repository pins the upstream [OpenAI Codex](https://github.com/openai/codex)
-repository as a submodule at commit `d2efdf19861bf52782ff04e5fff83f5ef9f7ebf5`
+repository as a submodule at commit `4e51bfbacc2d1fd9b479350859c6bba652f1e853`
 from upstream `main`. The custom version is `0.168.1-k.d2efdf19`. It carries a
 small, ordered patch series:
 
@@ -123,7 +123,7 @@ The sidecar is written atomically with mode `0600` beside the rollout (or in the
 persistent sessions directory if that path cannot be resolved). It contains the
 exact model/config recovery arguments, each rejected steer, pending steer, and
 queued follow-up as a separate message, including its delivery status, plus unsent
-composer text, attachments, mention bindings, and pending paste contents. A
+composer text and shell mode, attachments, mention bindings, and pending paste contents. A
 supervisor validates the sidecar, performs any out-of-process recovery required
 by its own policy, and passes the path to the hidden
 `codex resume ... --start-immediately --restore-input-handoff PATH` option. Codex
@@ -235,7 +235,7 @@ xcode-select --install
 On Ubuntu or Debian, install the native build prerequisites once:
 
 ```sh
-sudo apt install libssl-dev pkg-config
+sudo apt install libssl-dev libcap-dev pkg-config
 ```
 
 Then build and activate the custom Codex:
@@ -251,7 +251,7 @@ The installer supports native arm64 and x86_64 builds on macOS and Linux. It:
    keeping the pinned submodule clean even when Cargo refreshes a release
    lockfile;
 3. uses Codex's canonical package builder to include `codex-code-mode-host`,
-   `codex-exec-server`, `rg`, `zsh`, and, on Linux, `bwrap`, with verified
+   `codex-exec-server`, `rg`, and, on Linux, `bwrap`, with verified
    Codex-published V8 sandbox archives and bindings;
 4. strips release debug information from the three locally built Codex binaries;
 5. restores the submodule to its clean pinned state, including after failures;
@@ -343,6 +343,10 @@ and testing.
 5. Apply the remaining patches and run `just fmt` from `codex/codex-rs`. Run every
    focused test plus the `codex-tui` and `codex-cli` crate suites, including CLI
    binary and integration tests (`cargo test -p codex-cli`, without `--lib`).
+   First build the shared TUI integration fixture with
+   `cargo build -p codex-rmcp-client --bin test_stdio_server`. Run the TUI suite
+   with `cargo nextest run -p codex-tui` so upstream's shared inline snapshot
+   helpers run in separate test processes.
    Build all three installer binaries with the canonical package command above so
    the code-mode host receives the pinned V8 sandbox artifacts. Library-only
    checks do not cover CLI subcommand exit paths. Auth-file

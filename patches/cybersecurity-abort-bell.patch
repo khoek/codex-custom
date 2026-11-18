@@ -1,33 +1,33 @@
 diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event_dispatch.rs
-index a3ea592f4b..9a17de4761 100644
+index 3a8433243e..00f6909847 100644
 --- a/codex-rs/tui/src/app/event_dispatch.rs
 +++ b/codex-rs/tui/src/app/event_dispatch.rs
-@@ -519,6 +519,9 @@ impl App {
+@@ -621,6 +621,9 @@ impl App {
              AppEvent::RawOutputModeChanged { enabled } => {
                  self.apply_raw_output_mode(tui, enabled, /*notify*/ false);
              }
 +            AppEvent::RingTerminalBell => {
 +                tui.ring_bell();
 +            }
-             AppEvent::ClearUiAndSubmitUserMessage { text } => {
-                 if self.reject_pending_permission_root_switch() {
-                     self.chat_widget.restore_user_message_to_composer(text.into());
+             AppEvent::ImplementPlanInFreshSession { plan } => {
+                 crate::boxed_future!(self.implement_plan_in_fresh_session(tui, app_server, plan)).await?;
+             }
 diff --git a/codex-rs/tui/src/app_event.rs b/codex-rs/tui/src/app_event.rs
-index 3444d65bd0..047a69b51b 100644
+index ebc48ef459..10c8bb8c5a 100644
 --- a/codex-rs/tui/src/app_event.rs
 +++ b/codex-rs/tui/src/app_event.rs
-@@ -679,6 +679,9 @@ pub(crate) enum AppEvent {
+@@ -827,6 +827,9 @@ pub(crate) enum AppEvent {
          enabled: bool,
      },
  
 +    /// Emit an audible terminal bell regardless of desktop-notification settings.
 +    RingTerminalBell,
 +
-     /// Clear the current context, start a fresh session, and submit an initial user message.
-     ///
-     /// This is the Plan Mode handoff path: the previous thread remains resumable, but the model
+     /// Start a fresh session with a reference to the approved plan file.
+     ImplementPlanInFreshSession {
+         plan: String,
 diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
-index 702c43a63a..8ba321f44e 100644
+index cdb3b0f0a9..e22bc183c3 100644
 --- a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 @@ -130,7 +130,17 @@ async fn app_server_cyber_policy_error_renders_dedicated_notice() {
@@ -50,10 +50,10 @@ index 702c43a63a..8ba321f44e 100644
      let rendered = lines_to_single_string(&cells[0]);
      assert!(rendered.contains("This content can’t be shown"));
 diff --git a/codex-rs/tui/src/chatwidget/turn_runtime.rs b/codex-rs/tui/src/chatwidget/turn_runtime.rs
-index ef5954a853..1823440fe4 100644
+index d1acdfcc5d..635ef65e96 100644
 --- a/codex-rs/tui/src/chatwidget/turn_runtime.rs
 +++ b/codex-rs/tui/src/chatwidget/turn_runtime.rs
-@@ -438,6 +438,7 @@ impl ChatWidget {
+@@ -444,6 +444,7 @@ impl ChatWidget {
      }
  
      pub(super) fn on_cyber_policy_error(&mut self) {
@@ -77,10 +77,10 @@ index 260c026ab7..9af8d469d9 100644
      matches!(
          terminal.name,
 diff --git a/codex-rs/tui/src/tui.rs b/codex-rs/tui/src/tui.rs
-index 25c70c4e51..f50952a02c 100644
+index e32f831d55..7eef79f550 100644
 --- a/codex-rs/tui/src/tui.rs
 +++ b/codex-rs/tui/src/tui.rs
-@@ -1079,6 +1079,13 @@ impl Tui {
+@@ -1142,6 +1142,13 @@ impl Tui {
          }
      }
  

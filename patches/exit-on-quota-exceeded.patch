@@ -76,7 +76,7 @@ index 1abf467835..9d6422112d 100644
      }
  
 diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
-index fff4dd4656..ec41ee3db3 100644
+index 9ae386c5a5..1ef736b950 100644
 --- a/codex-rs/cli/src/main.rs
 +++ b/codex-rs/cli/src/main.rs
 @@ -31,6 +31,7 @@ use codex_state::StateRuntime;
@@ -85,9 +85,9 @@ index fff4dd4656..ec41ee3db3 100644
  use codex_tui::ExitReason;
 +use codex_tui::QUOTA_EXCEEDED_EXIT_CODE;
  use codex_tui::UpdateAction;
+ use codex_tui::resolve_remote_endpoint;
  use codex_utils_absolute_path::AbsolutePathBuf;
- use codex_utils_cli::CliConfigOverrides;
-@@ -40,6 +41,7 @@ use std::collections::HashSet;
+@@ -41,6 +42,7 @@ use std::collections::HashSet;
  use std::io::IsTerminal;
  use std::io::Write;
  use std::path::PathBuf;
@@ -95,7 +95,7 @@ index fff4dd4656..ec41ee3db3 100644
  use std::sync::Arc;
  use supports_color::Stream;
  
-@@ -370,6 +372,24 @@ struct ResumeCommand {
+@@ -382,6 +384,24 @@ struct ResumeCommand {
      #[arg(long = "include-non-interactive", default_value_t = false)]
      include_non_interactive: bool,
  
@@ -120,7 +120,7 @@ index fff4dd4656..ec41ee3db3 100644
      #[clap(flatten)]
      remote: InteractiveRemoteOptions,
  
-@@ -764,13 +784,16 @@ fn parse_socket_path(raw: &str) -> Result<AbsolutePathBuf, String> {
+@@ -779,13 +799,16 @@ fn parse_socket_path(raw: &str) -> Result<AbsolutePathBuf, String> {
  fn handle_app_exit(
      exit_info: AppExitInfo,
      cli_executable: Option<&std::path::Path>,
@@ -141,7 +141,7 @@ index fff4dd4656..ec41ee3db3 100644
      };
  
      let update_action = exit_info.update_action;
-@@ -780,14 +803,11 @@ fn handle_app_exit(
+@@ -799,14 +822,11 @@ fn handle_app_exit(
              println!("{line}");
          }
      }
@@ -159,7 +159,7 @@ index fff4dd4656..ec41ee3db3 100644
  }
  
  /// Run the update action and print the result.
-@@ -1034,22 +1054,23 @@ fn stage_str(stage: Stage) -> &'static str {
+@@ -1053,22 +1073,23 @@ fn stage_str(stage: Stage) -> &'static str {
      }
  }
  
@@ -187,7 +187,7 @@ index fff4dd4656..ec41ee3db3 100644
      let MultitoolCli {
          config_overrides: mut root_config_overrides,
          feature_toggles,
-@@ -1522,6 +1543,8 @@ async fn dispatch_cli(
+@@ -1589,6 +1610,8 @@ async fn dispatch_cli(
              last,
              all,
              include_non_interactive,
@@ -196,7 +196,7 @@ index fff4dd4656..ec41ee3db3 100644
              remote,
              config_overrides,
          })) => {
-@@ -1535,6 +1558,8 @@ async fn dispatch_cli(
+@@ -1602,6 +1625,8 @@ async fn dispatch_cli(
                  include_non_interactive,
                  config_overrides,
              );
@@ -205,7 +205,7 @@ index fff4dd4656..ec41ee3db3 100644
              return Ok(Some(launch_tui(
                  interactive,
                  remote.remote.or(root_remote),
-@@ -2496,10 +2521,19 @@ async fn run_interactive_tui(
+@@ -2558,10 +2583,19 @@ async fn run_interactive_tui(
      remote_auth_token_env: Option<String>,
      arg0_paths: Arg0DispatchPaths,
  ) -> std::io::Result<AppExitInfo> {
@@ -229,7 +229,7 @@ index fff4dd4656..ec41ee3db3 100644
      }
      if let Some(prompt) = interactive.prompt.take() {
          // Normalize CRLF/CR to LF so CLI-provided text can't leak `\r` into TUI state.
-@@ -2753,6 +2787,7 @@ fn merge_interactive_cli_flags(interactive: &mut TuiCli, subcommand_cli: TuiCli)
+@@ -2780,6 +2814,7 @@ fn merge_interactive_cli_flags(interactive: &mut TuiCli, subcommand_cli: TuiCli)
          web_search,
          no_alt_screen,
          no_daemon,
@@ -237,7 +237,7 @@ index fff4dd4656..ec41ee3db3 100644
          prompt,
          mut config_overrides,
          ..
-@@ -2774,6 +2809,9 @@ fn merge_interactive_cli_flags(interactive: &mut TuiCli, subcommand_cli: TuiCli)
+@@ -2801,6 +2836,9 @@ fn merge_interactive_cli_flags(interactive: &mut TuiCli, subcommand_cli: TuiCli)
      }
      interactive.no_alt_screen |= no_alt_screen;
      interactive.no_daemon |= no_daemon;
@@ -247,7 +247,7 @@ index fff4dd4656..ec41ee3db3 100644
      if strict_config {
          interactive.strict_config = true;
      }
-@@ -2956,6 +2994,8 @@ enabled = true
+@@ -2983,6 +3021,8 @@ enabled = true
              last,
              all,
              include_non_interactive,
@@ -256,7 +256,7 @@ index fff4dd4656..ec41ee3db3 100644
              remote: _,
              config_overrides: resume_cli,
          }) = subcommand.expect("resume present")
-@@ -2964,7 +3004,7 @@ enabled = true
+@@ -2991,7 +3031,7 @@ enabled = true
          };
          let SessionTuiCli(resume_cli) = resume_cli;
  
@@ -265,7 +265,7 @@ index fff4dd4656..ec41ee3db3 100644
              interactive,
              root_overrides,
              session_id,
-@@ -2972,7 +3012,10 @@ enabled = true
+@@ -2999,7 +3039,10 @@ enabled = true
              all,
              include_non_interactive,
              resume_cli,
@@ -277,7 +277,7 @@ index fff4dd4656..ec41ee3db3 100644
      }
  
      fn finalize_fork_from_args(args: &[&str]) -> TuiCli {
-@@ -3880,6 +3923,78 @@ enabled = true
+@@ -3895,6 +3938,78 @@ enabled = true
          insta::assert_snapshot!(lines.join("\n"), @"Session ID: 123e4567-e89b-12d3-a456-426614174000");
      }
  
@@ -356,7 +356,7 @@ index fff4dd4656..ec41ee3db3 100644
      #[test]
      fn format_exit_messages_includes_session_id_for_fatal_exit_without_resume_hint() {
          let exit_info = AppExitInfo {
-@@ -4007,6 +4122,26 @@ enabled = true
+@@ -4023,6 +4138,26 @@ enabled = true
          }
      }
  
@@ -383,7 +383,7 @@ index fff4dd4656..ec41ee3db3 100644
      #[test]
      fn resume_and_fork_preserve_no_alt_screen() {
          for (command, finalize) in [
-@@ -4081,6 +4216,61 @@ enabled = true
+@@ -4097,6 +4232,61 @@ enabled = true
          assert_eq!(interactive.prompt.as_deref(), Some("continue here"));
      }
  
@@ -445,7 +445,7 @@ index fff4dd4656..ec41ee3db3 100644
      #[test]
      fn resume_all_flag_sets_show_all() {
          let interactive = finalize_resume_from_args(["codex", "resume", "--all"].as_ref());
-@@ -4088,6 +4278,22 @@ enabled = true
+@@ -4104,6 +4294,22 @@ enabled = true
          assert!(interactive.resume_show_all);
      }
  
@@ -469,10 +469,10 @@ index fff4dd4656..ec41ee3db3 100644
      fn resume_include_non_interactive_flag_sets_source_filter_override() {
          let interactive =
 diff --git a/codex-rs/tui/src/app.rs b/codex-rs/tui/src/app.rs
-index ed38e821b5..aa36a3462f 100644
+index eea1030474..4cb90c474e 100644
 --- a/codex-rs/tui/src/app.rs
 +++ b/codex-rs/tui/src/app.rs
-@@ -501,9 +501,26 @@ pub(crate) enum AppRunControl {
+@@ -524,9 +524,26 @@ pub(crate) enum AppRunControl {
  pub enum ExitReason {
      UserRequested,
      TurnInterrupted,
@@ -499,9 +499,9 @@ index ed38e821b5..aa36a3462f 100644
  fn resumable_thread(
      thread_id: Option<ThreadId>,
      thread_name: Option<String>,
-@@ -623,6 +640,17 @@ pub(crate) struct App {
-     /// Retained through all loop exits so shutdown cannot interrupt stop followed by start.
+@@ -652,6 +669,17 @@ pub(crate) struct App {
      daemon_restart: Option<JoinHandle<anyhow::Result<codex_app_server_daemon::LifecycleOutput>>>,
+     remote_control_pending: bool,
  
 +    /// Whether a terminal recoverable error on the primary thread should shut down the TUI.
 +    exit_on_quota_exceeded: bool,
@@ -517,7 +517,7 @@ index ed38e821b5..aa36a3462f 100644
      /// Tracks the thread we intentionally shut down while exiting the app.
      ///
      /// When this matches the active thread, its `ShutdownComplete` should lead to
-@@ -963,6 +991,11 @@ impl App {
+@@ -1082,6 +1110,11 @@ impl App {
              return Ok(AppRunControl::Exit(ExitReason::UserRequested));
          }
          let screen_size = tui.screen_size_for_event(&event)?;
@@ -530,7 +530,7 @@ index ed38e821b5..aa36a3462f 100644
              &event,
              TuiEvent::Key(_) | TuiEvent::Mouse(_) | TuiEvent::Paste(_) | TuiEvent::FocusLost
 diff --git a/codex-rs/tui/src/app/app_server_events.rs b/codex-rs/tui/src/app/app_server_events.rs
-index 87ccb4495d..b932f20e47 100644
+index 7f592f1eba..f523152203 100644
 --- a/codex-rs/tui/src/app/app_server_events.rs
 +++ b/codex-rs/tui/src/app/app_server_events.rs
 @@ -2,6 +2,7 @@
@@ -549,7 +549,7 @@ index 87ccb4495d..b932f20e47 100644
  use crate::app_event::RateLimitRefreshOrigin;
  #[cfg(any(target_os = "windows", test))]
  use crate::app_event::WindowsSandboxEnableMode;
-@@ -19,6 +21,7 @@ use codex_app_server_client::AppServerEvent;
+@@ -20,6 +22,7 @@ use codex_app_server_client::AppServerRequestHandle;
  use codex_app_server_client::TypedRequestError;
  use codex_app_server_protocol::AuthMode;
  use codex_app_server_protocol::ClientRequest;
@@ -557,7 +557,7 @@ index 87ccb4495d..b932f20e47 100644
  use codex_app_server_protocol::JSONRPCErrorError;
  use codex_app_server_protocol::RateLimitReachedType;
  use codex_app_server_protocol::RequestId;
-@@ -31,11 +34,82 @@ use codex_app_server_protocol::ThreadReadResponse;
+@@ -32,11 +35,82 @@ use codex_app_server_protocol::ThreadReadResponse;
  use codex_app_server_protocol::ThreadSource;
  use codex_app_server_protocol::ThreadStatus;
  use codex_protocol::ThreadId;
@@ -640,7 +640,7 @@ index 87ccb4495d..b932f20e47 100644
      async fn reject_unsupported_app_server_request(
          &mut self,
          unsupported: super::app_server_requests::UnsupportedAppServerRequest,
-@@ -361,6 +435,16 @@ impl App {
+@@ -380,6 +454,16 @@ impl App {
              }
  
              ServerNotification::AccountRateLimitsUpdated(notification) => {
@@ -657,7 +657,7 @@ index 87ccb4495d..b932f20e47 100644
                  let workspace_hard_stop = matches!(
                      notification.rate_limits.rate_limit_reached_type,
                      Some(
-@@ -475,6 +559,37 @@ impl App {
+@@ -498,6 +582,37 @@ impl App {
              _ => {}
          }
  
@@ -692,10 +692,10 @@ index 87ccb4495d..b932f20e47 100644
 +            _ => None,
 +        };
 +
-         match server_notification_thread_target(&notification) {
+         match target {
              ServerNotificationThreadTarget::Thread(thread_id) => {
-                 if self.current_displayed_thread_id() != Some(thread_id)
-@@ -523,6 +638,13 @@ impl App {
+                 if self.saved_openings.observe(
+@@ -554,6 +669,13 @@ impl App {
                  {
                      return;
                  }
@@ -709,7 +709,7 @@ index 87ccb4495d..b932f20e47 100644
                  let result = if self.primary_thread_id.is_none() && !background_voice {
                      self.enqueue_primary_thread_notification(notification).await
                  } else {
-@@ -533,6 +655,10 @@ impl App {
+@@ -564,6 +686,10 @@ impl App {
                  if let Err(err) = result {
                      tracing::warn!("failed to enqueue app-server notification: {err}");
                  }
@@ -721,12 +721,12 @@ index 87ccb4495d..b932f20e47 100644
              }
              ServerNotificationThreadTarget::InvalidThreadId(thread_id) => {
 diff --git a/codex-rs/tui/src/app/exit_summary.rs b/codex-rs/tui/src/app/exit_summary.rs
-index 3b3c8268ea..7c4024637d 100644
+index 7d478b092e..b6f59bad66 100644
 --- a/codex-rs/tui/src/app/exit_summary.rs
 +++ b/codex-rs/tui/src/app/exit_summary.rs
-@@ -23,7 +23,13 @@ pub struct DisconnectInfo {
+@@ -43,7 +43,13 @@ impl App {
+     }
  
- impl App {
      pub(super) fn exit_info(&self, exit_reason: ExitReason) -> AppExitInfo {
 -        let thread_id = self.chat_widget.thread_id().or(self.primary_thread_id);
 +        let thread_id = match exit_reason {
@@ -739,7 +739,7 @@ index 3b3c8268ea..7c4024637d 100644
          let disconnect_info = thread_id.and_then(|_| {
              let command = match &self.app_server_target {
                  AppServerTarget::Embedded | AppServerTarget::Cloud => return None,
-@@ -75,6 +81,21 @@ impl App {
+@@ -96,6 +102,21 @@ impl App {
  impl AppExitInfo {
      /// Format the terminal summary for both the CLI and standalone TUI binaries.
      pub fn format_exit_messages(self, color_enabled: bool) -> Vec<String> {
@@ -761,7 +761,7 @@ index 3b3c8268ea..7c4024637d 100644
          let color_command = |command: String| {
              if color_enabled {
                  format!("\u{1b}[36m{command}\u{1b}[39m")
-@@ -92,9 +113,15 @@ impl AppExitInfo {
+@@ -113,9 +134,15 @@ impl AppExitInfo {
                      "Disconnected from this task. Any running work continues."
                  }
                  ExitReason::Fatal(_) => "Disconnected from this task. Work may still be running.",
@@ -778,10 +778,10 @@ index 3b3c8268ea..7c4024637d 100644
              lines.push(message.to_string());
              let mut resume_command = disconnect.command.clone();
 diff --git a/codex-rs/tui/src/app/startup.rs b/codex-rs/tui/src/app/startup.rs
-index c4fb378490..5ea26b7c61 100644
+index 9e51c9be30..094975360e 100644
 --- a/codex-rs/tui/src/app/startup.rs
 +++ b/codex-rs/tui/src/app/startup.rs
-@@ -250,11 +250,14 @@ impl App {
+@@ -258,11 +258,14 @@ impl App {
          cloud_config_bundle: CloudConfigBundleLoader,
          initial_prompt: Option<String>,
          initial_images: Vec<PathBuf>,
@@ -796,10 +796,10 @@ index c4fb378490..5ea26b7c61 100644
          state_db: Option<StateDbHandle>,
          environment_manager: Arc<EnvironmentManager>,
          startup_elapsed_before_app: Duration,
-@@ -1045,6 +1048,12 @@ See the Codex keymap documentation for supported actions and examples."
-             daemon_cli_executable,
+@@ -1058,6 +1061,12 @@ See the Codex keymap documentation for supported actions and examples."
              pending_update_action: None,
              daemon_restart: None,
+             remote_control_pending: false,
 +            exit_on_quota_exceeded,
 +            quota_exceeded_exit_thread_id: None,
 +            supervised_outcome: SupervisedOutcome::QuotaExhausted,
@@ -809,7 +809,7 @@ index c4fb378490..5ea26b7c61 100644
              pending_shutdown_exit_thread_id: None,
              windows_sandbox: WindowsSandboxState {
                  prompt_after_trust: should_prompt_windows_sandbox_nux_at_startup
-@@ -1170,7 +1179,39 @@ See the Codex keymap documentation for supported actions and examples."
+@@ -1210,7 +1219,39 @@ See the Codex keymap documentation for supported actions and examples."
                  app.chat_widget
                      .add_info_message(notice.to_string(), /*hint*/ None);
              }
@@ -850,7 +850,7 @@ index c4fb378490..5ea26b7c61 100644
                  && should_prompt_for_paused_goal_after_startup_resume
                  && let Err(err) = startup_draft
                      .run_until(
-@@ -1184,6 +1225,16 @@ See the Codex keymap documentation for supported actions and examples."
+@@ -1224,6 +1265,16 @@ See the Codex keymap documentation for supported actions and examples."
              {
                  return shutdown_on_startup_error(app_server, &mut other_backends, err).await;
              }
@@ -867,8 +867,8 @@ index c4fb378490..5ea26b7c61 100644
          }
          if !start_in_agents_overview
              && !pending_startup_thread_start
-@@ -1780,6 +1831,29 @@ See the Codex keymap documentation for supported actions and examples."
-                 return Err(err);
+@@ -1934,6 +1985,29 @@ See the Codex keymap documentation for supported actions and examples."
+                 return Err(err.wrap_err(archive_warnings.join("\n")));
              }
          };
 +        let exit_reason = match (
@@ -894,17 +894,17 @@ index c4fb378490..5ea26b7c61 100644
 +            },
 +            (None, _) => exit_reason,
 +        };
-         Ok(app.exit_info(exit_reason))
-     }
- }
+         let mut info = app.exit_info(exit_reason);
+         info.archive_warnings = archive_warnings;
+         Ok(info)
 diff --git a/codex-rs/tui/src/app/test_support.rs b/codex-rs/tui/src/app/test_support.rs
-index 53e3528840..a7dcf1198f 100644
+index d380068553..0dd8a5a9bc 100644
 --- a/codex-rs/tui/src/app/test_support.rs
 +++ b/codex-rs/tui/src/app/test_support.rs
-@@ -109,6 +109,12 @@ pub(crate) async fn make_test_app() -> Box<App> {
-         daemon_cli_executable: None,
+@@ -118,6 +118,12 @@ pub(crate) async fn make_test_app() -> Box<App> {
          pending_update_action: None,
          daemon_restart: None,
+         remote_control_pending: false,
 +        exit_on_quota_exceeded: false,
 +        quota_exceeded_exit_thread_id: None,
 +        supervised_outcome: SupervisedOutcome::QuotaExhausted,
@@ -915,13 +915,13 @@ index 53e3528840..a7dcf1198f 100644
          windows_sandbox: WindowsSandboxState::default(),
          thread_event_channels: HashMap::new(),
 diff --git a/codex-rs/tui/src/app/tests.rs b/codex-rs/tui/src/app/tests.rs
-index d2377ea805..1b8e67dd45 100644
+index 977d84f995..054b3617d5 100644
 --- a/codex-rs/tui/src/app/tests.rs
 +++ b/codex-rs/tui/src/app/tests.rs
-@@ -7056,6 +7056,12 @@ async fn make_test_app() -> Box<App> {
-         daemon_cli_executable: None,
+@@ -9251,6 +9251,12 @@ async fn make_test_app() -> Box<App> {
          pending_update_action: None,
          daemon_restart: None,
+         remote_control_pending: false,
 +        exit_on_quota_exceeded: false,
 +        quota_exceeded_exit_thread_id: None,
 +        supervised_outcome: SupervisedOutcome::QuotaExhausted,
@@ -931,10 +931,10 @@ index d2377ea805..1b8e67dd45 100644
          pending_shutdown_exit_thread_id: None,
          windows_sandbox: WindowsSandboxState::default(),
          thread_event_channels: HashMap::new(),
-@@ -7188,6 +7194,12 @@ pub(super) async fn make_test_app_with_channels() -> (
-             daemon_cli_executable: None,
+@@ -9398,6 +9404,12 @@ pub(super) async fn make_test_app_with_channels() -> (
              pending_update_action: None,
              daemon_restart: None,
+             remote_control_pending: false,
 +            exit_on_quota_exceeded: false,
 +            quota_exceeded_exit_thread_id: None,
 +            supervised_outcome: SupervisedOutcome::QuotaExhausted,
@@ -944,7 +944,7 @@ index d2377ea805..1b8e67dd45 100644
              pending_shutdown_exit_thread_id: None,
              windows_sandbox: WindowsSandboxState::default(),
              thread_event_channels: HashMap::new(),
-@@ -7444,6 +7456,44 @@ async fn set_thread_goal_draft_materializes_long_objective_and_confirms_before_p
+@@ -9682,6 +9694,44 @@ async fn set_thread_goal_draft_materializes_long_objective_and_confirms_before_p
      Ok(())
  }
  
@@ -990,10 +990,10 @@ index d2377ea805..1b8e67dd45 100644
  async fn replace_goal_confirmation_snapshot() {
      let mut app = make_test_app().await;
 diff --git a/codex-rs/tui/src/app/tests/backend_ownership_tests.rs b/codex-rs/tui/src/app/tests/backend_ownership_tests.rs
-index 4dcbc4d671..3a4db7cb53 100644
+index 16b5c67247..60f37e8930 100644
 --- a/codex-rs/tui/src/app/tests/backend_ownership_tests.rs
 +++ b/codex-rs/tui/src/app/tests/backend_ownership_tests.rs
-@@ -270,6 +270,7 @@ async fn startup_rejects_foreign_resume_and_fork_before_requests() -> Result<()>
+@@ -288,6 +288,7 @@ async fn startup_rejects_foreign_resume_and_fork_before_requests() -> Result<()>
              Some(bootstrap),
              selection,
              app.app_server_target.clone(),
@@ -1002,10 +1002,10 @@ index 4dcbc4d671..3a4db7cb53 100644
          .await;
          assert!(
 diff --git a/codex-rs/tui/src/app/tests/rate_limits.rs b/codex-rs/tui/src/app/tests/rate_limits.rs
-index c835ed6d88..fb4554148f 100644
+index 15155bc3da..76d9f0b53b 100644
 --- a/codex-rs/tui/src/app/tests/rate_limits.rs
 +++ b/codex-rs/tui/src/app/tests/rate_limits.rs
-@@ -105,6 +105,356 @@ fn deliver_usage_limit_error(app: &mut App) {
+@@ -107,6 +107,356 @@ fn deliver_usage_limit_error(app: &mut App) {
      );
  }
  
@@ -1363,7 +1363,7 @@ index c835ed6d88..fb4554148f 100644
  async fn backend_banner_state_survives_widget_replacement() -> Result<()> {
      for dismiss in [false, true] {
 diff --git a/codex-rs/tui/src/app/tests/startup_defaults_tests.rs b/codex-rs/tui/src/app/tests/startup_defaults_tests.rs
-index b95fffbd50..ea9e332447 100644
+index 467d87aba3..5bae0b903d 100644
 --- a/codex-rs/tui/src/app/tests/startup_defaults_tests.rs
 +++ b/codex-rs/tui/src/app/tests/startup_defaults_tests.rs
 @@ -23,6 +23,7 @@ pub(super) async fn run_startup_for_test(
@@ -1372,9 +1372,9 @@ index b95fffbd50..ea9e332447 100644
      app_server_target: AppServerTarget,
 +    restore_input_handoff: Option<PathBuf>,
  ) -> Result<AppExitInfo> {
-     App::run(
+     crate::boxed_future!(App::run(
          tui,
-@@ -43,11 +44,14 @@ pub(super) async fn run_startup_for_test(
+@@ -44,11 +45,14 @@ pub(super) async fn run_startup_for_test(
          CloudConfigBundleLoader::default(),
          /*initial_prompt*/ None,
          Vec::new(),
@@ -1389,7 +1389,7 @@ index b95fffbd50..ea9e332447 100644
          /*state_db*/ None,
          Arc::new(EnvironmentManager::default_for_tests()),
          Duration::ZERO,
-@@ -62,6 +66,167 @@ pub(super) async fn run_startup_for_test(
+@@ -63,6 +67,167 @@ pub(super) async fn run_startup_for_test(
      .await
  }
  
@@ -1557,7 +1557,7 @@ index b95fffbd50..ea9e332447 100644
  #[tokio::test]
  async fn agents_overview_startup_restores_saved_grouping() -> Result<()> {
      let home = tempdir()?;
-@@ -89,6 +254,7 @@ async fn agents_overview_startup_restores_saved_grouping() -> Result<()> {
+@@ -90,6 +255,7 @@ async fn agents_overview_startup_restores_saved_grouping() -> Result<()> {
              allow_embedded_fallback: true,
              endpoint,
          },
@@ -1565,7 +1565,7 @@ index b95fffbd50..ea9e332447 100644
      ));
      tokio::time::timeout(Duration::from_secs(/*secs*/ 15), async {
          loop {
-@@ -199,6 +365,7 @@ async fn cli_fork_omits_implicit_model_and_effort() -> Result<()> {
+@@ -207,6 +373,7 @@ async fn cli_fork_omits_implicit_model_and_effort() -> Result<()> {
              history_mode: None,
          }),
          AppServerTarget::Embedded,
@@ -1573,7 +1573,7 @@ index b95fffbd50..ea9e332447 100644
      ));
      tokio::time::timeout(Duration::from_secs(/*secs*/ 15), async {
          loop {
-@@ -253,6 +420,7 @@ async fn run_until_thread_start(
+@@ -261,6 +428,7 @@ async fn run_until_thread_start(
          Some(bootstrap),
          SessionSelection::StartFresh,
          AppServerTarget::Embedded,
@@ -1581,7 +1581,7 @@ index b95fffbd50..ea9e332447 100644
      ));
      tokio::time::timeout(Duration::from_secs(/*secs*/ 15), async {
          loop {
-@@ -900,6 +1068,7 @@ async fn startup_read_failure_exits_before_thread_creation() -> Result<()> {
+@@ -909,6 +1077,7 @@ async fn startup_read_failure_exits_before_thread_creation() -> Result<()> {
          Some(bootstrap),
          SessionSelection::StartFresh,
          AppServerTarget::Embedded,
@@ -1589,7 +1589,7 @@ index b95fffbd50..ea9e332447 100644
      )
      .await;
      insta::assert_snapshot!(result.expect_err("startup read must fail").to_string(), @"config/read failed in TUI");
-@@ -941,6 +1110,7 @@ async fn startup_failure_shuts_down_every_initial_backend() -> Result<()> {
+@@ -950,6 +1119,7 @@ async fn startup_failure_shuts_down_every_initial_backend() -> Result<()> {
              /*bootstrap*/ None,
              SessionSelection::StartFresh,
              AppServerTarget::Embedded,
@@ -1684,10 +1684,10 @@ index 166e090109..581eb441a0 100644
      }
  
 diff --git a/codex-rs/tui/src/bottom_pane/chat_composer.rs b/codex-rs/tui/src/bottom_pane/chat_composer.rs
-index d23ccfcff7..62d8f7f20c 100644
+index ca9a235f0b..0914083550 100644
 --- a/codex-rs/tui/src/bottom_pane/chat_composer.rs
 +++ b/codex-rs/tui/src/bottom_pane/chat_composer.rs
-@@ -562,7 +562,8 @@ fn parent_owned_command_is_allowed(command: SlashCommand, args: &str) -> bool {
+@@ -579,7 +579,8 @@ fn parent_owned_command_is_allowed(command: SlashCommand, args: &str) -> bool {
          )
  }
  
@@ -1698,10 +1698,10 @@ index d23ccfcff7..62d8f7f20c 100644
      Plain,
      /// Preserve model-input provenance when paste expansion reveals a leading shell sigil.
 diff --git a/codex-rs/tui/src/bottom_pane/mod.rs b/codex-rs/tui/src/bottom_pane/mod.rs
-index 7b21db9d3a..af7d701b74 100644
+index 4ea67a9b51..cb27915c4e 100644
 --- a/codex-rs/tui/src/bottom_pane/mod.rs
 +++ b/codex-rs/tui/src/bottom_pane/mod.rs
-@@ -132,13 +132,13 @@ mod view_stack;
+@@ -137,13 +137,13 @@ mod view_stack;
  pub(crate) use view_stack::CenteredView;
  pub(crate) use view_stack::DialogOverlay;
  
@@ -1718,10 +1718,10 @@ index 7b21db9d3a..af7d701b74 100644
      /// Visible mention sigil (`$` or `@`).
      pub(crate) sigil: char,
 diff --git a/codex-rs/tui/src/chatwidget.rs b/codex-rs/tui/src/chatwidget.rs
-index 310f1e3b92..7a4be3697d 100644
+index 6698f76d71..11c06912a5 100644
 --- a/codex-rs/tui/src/chatwidget.rs
 +++ b/codex-rs/tui/src/chatwidget.rs
-@@ -290,6 +290,7 @@ mod input_restore;
+@@ -291,6 +291,7 @@ mod input_restore;
  mod input_submission;
  mod interrupts;
  mod questions;
@@ -1730,7 +1730,7 @@ index 310f1e3b92..7a4be3697d 100644
  use self::interrupts::InterruptManager;
  mod keymap_picker;
 diff --git a/codex-rs/tui/src/chatwidget/input_submission.rs b/codex-rs/tui/src/chatwidget/input_submission.rs
-index 7d0c7403b5..b2d8c6253c 100644
+index a2da2d3461..46a94cc589 100644
 --- a/codex-rs/tui/src/chatwidget/input_submission.rs
 +++ b/codex-rs/tui/src/chatwidget/input_submission.rs
 @@ -4,6 +4,8 @@ use super::*;
@@ -1742,7 +1742,7 @@ index 7d0c7403b5..b2d8c6253c 100644
  impl ChatWidget {
      pub(crate) fn set_task_mentions_enabled(&mut self, enabled: bool) {
          self.bottom_pane.set_task_mentions_enabled(enabled);
-@@ -83,6 +85,16 @@ impl ChatWidget {
+@@ -90,6 +92,16 @@ impl ChatWidget {
          );
      }
  
@@ -1761,10 +1761,10 @@ index 7d0c7403b5..b2d8c6253c 100644
          user_message: UserMessage,
 diff --git a/codex-rs/tui/src/chatwidget/quota_handoff.rs b/codex-rs/tui/src/chatwidget/quota_handoff.rs
 new file mode 100644
-index 0000000000..8c5555a6a6
+index 0000000000..ad0687d165
 --- /dev/null
 +++ b/codex-rs/tui/src/chatwidget/quota_handoff.rs
-@@ -0,0 +1,338 @@
+@@ -0,0 +1,339 @@
 +//! Durable +k handoff for local input that is not part of the rollout transcript.
 +
 +use std::ffi::OsStr;
@@ -1950,6 +1950,7 @@ index 0000000000..8c5555a6a6
 +        let composer = self.bottom_pane.composer_draft_snapshot();
 +        let draft = ThreadComposerState {
 +            text: composer.text,
++            shell_mode: Some(composer.shell_mode.unwrap_or(false)),
 +            local_images: composer.local_images,
 +            remote_image_urls: composer.remote_image_urls,
 +            text_elements: composer.text_elements,
@@ -2104,7 +2105,7 @@ index 0000000000..8c5555a6a6
 +        .wrap_err_with(|| format!("could not parse input handoff {}", path.display()))
 +}
 diff --git a/codex-rs/tui/src/chatwidget/tests.rs b/codex-rs/tui/src/chatwidget/tests.rs
-index 42f292b52b..f9c5027ca4 100644
+index be73d9a712..c1ec9e7f0f 100644
 --- a/codex-rs/tui/src/chatwidget/tests.rs
 +++ b/codex-rs/tui/src/chatwidget/tests.rs
 @@ -277,6 +277,7 @@ mod plugin_catalog;
@@ -2116,10 +2117,10 @@ index 42f292b52b..f9c5027ca4 100644
  mod rate_limit_recovery_tests;
  #[path = "tests/reasoning_status_tests.rs"]
 diff --git a/codex-rs/tui/src/chatwidget/tests/composer_submission.rs b/codex-rs/tui/src/chatwidget/tests/composer_submission.rs
-index 88222d0ec0..b878a4c528 100644
+index f9de576cda..a3409f888e 100644
 --- a/codex-rs/tui/src/chatwidget/tests/composer_submission.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/composer_submission.rs
-@@ -384,6 +384,129 @@ async fn parent_owned_thread_restores_pending_initial_prompt() {
+@@ -444,6 +444,129 @@ async fn parent_owned_thread_restores_pending_initial_prompt() {
      assert_no_submit_op(&mut op_rx);
  }
  
@@ -2251,10 +2252,10 @@ index 88222d0ec0..b878a4c528 100644
      let (mut chat, _rx, mut op_rx) = make_chatwidget_manual(/*model_override*/ Some("gpt-5")).await;
 diff --git a/codex-rs/tui/src/chatwidget/tests/quota_handoff.rs b/codex-rs/tui/src/chatwidget/tests/quota_handoff.rs
 new file mode 100644
-index 0000000000..e4b25d69d3
+index 0000000000..9e68e5ba6f
 --- /dev/null
 +++ b/codex-rs/tui/src/chatwidget/tests/quota_handoff.rs
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,242 @@
 +use std::fs;
 +#[cfg(unix)]
 +use std::os::unix::fs::PermissionsExt;
@@ -2282,6 +2283,38 @@ index 0000000000..e4b25d69d3
 +    assert_eq!(serialized["resume_args"][0], "--model");
 +    assert_eq!(serialized["messages"].as_array().unwrap().len(), 0);
 +    assert!(serialized["draft"].is_null());
++}
++
++#[tokio::test]
++async fn quota_handoff_preserves_literal_and_shell_bang() {
++    for shell_mode in [false, true] {
++        let (mut chat, _events, _ops) = make_chatwidget_manual(None).await;
++        let directory = tempdir().unwrap();
++        let thread_id = ThreadId::new();
++        if shell_mode {
++            chat.bottom_pane
++                .set_composer_text("!pwd".into(), Vec::new(), Vec::new());
++        } else {
++            chat.bottom_pane.insert_str("x!pwd");
++            chat.bottom_pane.set_composer_cursor(0);
++            chat.handle_key_event(KeyEvent::from(KeyCode::Delete));
++        }
++        assert_eq!(chat.composer_draft_snapshot().shell_mode, Some(shell_mode));
++        let handoff = chat
++            .persist_quota_handoff(
++                thread_id,
++                vec!["--model".into(), "gpt-5.6".into()],
++                directory.path(),
++            )
++            .unwrap();
++        let (mut restored, _events, _ops) = make_chatwidget_manual(None).await;
++        restored
++            .restore_quota_handoff_file(&handoff, thread_id)
++            .unwrap();
++        let draft = restored.composer_draft_snapshot();
++        assert_eq!(draft.text, "!pwd");
++        assert_eq!(draft.shell_mode, Some(shell_mode));
++    }
 +}
 +
 +#[tokio::test]
@@ -2466,7 +2499,7 @@ index 0000000000..e4b25d69d3
 +    );
 +}
 diff --git a/codex-rs/tui/src/chatwidget/user_messages.rs b/codex-rs/tui/src/chatwidget/user_messages.rs
-index eaa2b70c79..6d40ca8300 100644
+index 9963b63b0c..0e7c83c48b 100644
 --- a/codex-rs/tui/src/chatwidget/user_messages.rs
 +++ b/codex-rs/tui/src/chatwidget/user_messages.rs
 @@ -29,7 +29,7 @@ use codex_utils_plugins::mention_syntax::TOOL_MENTION_SIGIL;
@@ -2528,7 +2561,7 @@ index eaa2b70c79..6d40ca8300 100644
 +#[derive(Debug, Clone, PartialEq, Default, serde::Deserialize, serde::Serialize)]
  pub(super) struct ThreadComposerState {
      pub(super) text: String,
-     pub(super) local_images: Vec<LocalImageAttachment>,
+     pub(super) shell_mode: Option<bool>,
 diff --git a/codex-rs/tui/src/cli.rs b/codex-rs/tui/src/cli.rs
 index ca006e91b1..8283b44ef1 100644
 --- a/codex-rs/tui/src/cli.rs
@@ -2572,7 +2605,7 @@ index ca006e91b1..8283b44ef1 100644
      ///
      /// Runs the TUI in inline mode, preserving terminal scrollback history.
 diff --git a/codex-rs/tui/src/lib.rs b/codex-rs/tui/src/lib.rs
-index c25fb9ff2e..27fdec0f05 100644
+index 48edcda99d..6dd7e16de6 100644
 --- a/codex-rs/tui/src/lib.rs
 +++ b/codex-rs/tui/src/lib.rs
 @@ -29,6 +29,9 @@ pub use app::AppExitInfo;
@@ -2585,7 +2618,7 @@ index c25fb9ff2e..27fdec0f05 100644
  use app_server_session::AppServerSession;
  use app_server_session::ThreadParamsMode;
  use codex_app_server_client::AppServerClient;
-@@ -2134,9 +2137,12 @@ async fn run_ratatui_app(
+@@ -2130,9 +2133,12 @@ async fn run_ratatui_app(
      let should_prompt_windows_sandbox_nux_at_startup = false;
  
      let Cli {
@@ -2598,7 +2631,7 @@ index c25fb9ff2e..27fdec0f05 100644
          ..
      } = cli;
      let images = shared.into_inner().images;
-@@ -2248,11 +2254,14 @@ async fn run_ratatui_app(
+@@ -2306,11 +2312,14 @@ async fn run_ratatui_app(
          cloud_config_bundle,
          prompt,
          images,
