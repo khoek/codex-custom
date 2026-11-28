@@ -1,8 +1,8 @@
 diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
-index db1a782bd0..bea30ee7f7 100644
+index 692d6c60bf..be62e89f7d 100644
 --- a/codex-rs/Cargo.lock
 +++ b/codex-rs/Cargo.lock
-@@ -4141,6 +4141,7 @@ dependencies = [
+@@ -4190,6 +4190,7 @@ dependencies = [
   "http 1.4.0",
   "jsonwebtoken",
   "keyring",
@@ -11,10 +11,10 @@ index db1a782bd0..bea30ee7f7 100644
   "once_cell",
   "opentelemetry_sdk",
 diff --git a/codex-rs/app-server/src/request_processors/thread_processor.rs b/codex-rs/app-server/src/request_processors/thread_processor.rs
-index eccce8072c..e60170dbe7 100644
+index 40bc00f131..c6ffe2b431 100644
 --- a/codex-rs/app-server/src/request_processors/thread_processor.rs
 +++ b/codex-rs/app-server/src/request_processors/thread_processor.rs
-@@ -6053,9 +6053,13 @@ impl ThreadRequestProcessor {
+@@ -6186,9 +6186,13 @@ impl ThreadRequestProcessor {
      }
  
      /// Local discovery matches each recorded creator ID to the current login. Threads with
@@ -52,7 +52,7 @@ index 85e6bc85c2..24b67248b1 100644
          || thread.rollout_path.is_none()
          || (thread.creator_user_id.is_none() && thread.creator_account_id.is_none())
 diff --git a/codex-rs/cli/src/doctor.rs b/codex-rs/cli/src/doctor.rs
-index 619326595a..5523b665a4 100644
+index 16b1e1fa9f..107e10e6d3 100644
 --- a/codex-rs/cli/src/doctor.rs
 +++ b/codex-rs/cli/src/doctor.rs
 @@ -56,6 +56,7 @@ use codex_login::CODEX_ACCESS_TOKEN_ENV_VAR;
@@ -63,7 +63,7 @@ index 619326595a..5523b665a4 100644
  use codex_login::default_client::create_client_without_request_logging;
  use codex_login::default_client::default_headers;
  use codex_login::load_auth_dot_json;
-@@ -1228,7 +1229,7 @@ fn config_toml_details(config: &Config, details: &mut Vec<String>) {
+@@ -1229,7 +1230,7 @@ fn config_toml_details(config: &Config, details: &mut Vec<String>) {
  
  fn auth_check(config: &Config) -> DoctorCheck {
      let mut details = Vec::new();
@@ -73,10 +73,10 @@ index 619326595a..5523b665a4 100644
          "auth storage mode: {:?}",
          config.cli_auth_credentials_store_mode
 diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
-index 1ef736b950..13742f1d0e 100644
+index 8aac87fa90..4e41dd28a3 100644
 --- a/codex-rs/cli/src/main.rs
 +++ b/codex-rs/cli/src/main.rs
-@@ -132,6 +132,91 @@ struct MultitoolCli {
+@@ -131,6 +131,91 @@ struct MultitoolCli {
      #[clap(flatten)]
      pub config_overrides: CliConfigOverrides,
  
@@ -168,7 +168,7 @@ index 1ef736b950..13742f1d0e 100644
      #[clap(flatten)]
      pub feature_toggles: FeatureToggles,
  
-@@ -1092,6 +1177,13 @@ async fn dispatch_cli(
+@@ -1091,6 +1176,13 @@ async fn dispatch_cli(
  ) -> anyhow::Result<Option<impl Future<Output = anyhow::Result<ExitCode>>>> {
      let MultitoolCli {
          config_overrides: mut root_config_overrides,
@@ -182,7 +182,7 @@ index 1ef736b950..13742f1d0e 100644
          feature_toggles,
          remote,
          mut interactive,
-@@ -1107,6 +1199,53 @@ async fn dispatch_cli(
+@@ -1106,6 +1198,53 @@ async fn dispatch_cli(
          .clone()
          .and_then(|path| AbsolutePathBuf::from_absolute_path(path).ok());
      reject_unsupported_worktree_for_subcommand(interactive.shared.worktree, &subcommand)?;
@@ -236,35 +236,7 @@ index 1ef736b950..13742f1d0e 100644
      // Fold --enable/--disable into config overrides so they flow to all subcommands.
      let toggle_overrides = feature_toggles.to_overrides()?;
      root_config_overrides.raw_overrides.extend(toggle_overrides);
-@@ -3008,6 +3147,13 @@ enabled = true
-         let MultitoolCli {
-             mut interactive,
-             config_overrides: mut root_overrides,
-+            auth_file: _,
-+            credential_protocol_version: _,
-+            credential_use_lock: _,
-+            credential_use_lock_mode: _,
-+            credential_mutation_lock: _,
-+            credential_startup_socket: _,
-+            credential_startup_nonce: _,
-             subcommand,
-             feature_toggles: _,
-             remote: _,
-@@ -3050,6 +3196,13 @@ enabled = true
-         let MultitoolCli {
-             mut interactive,
-             config_overrides: mut root_overrides,
-+            auth_file: _,
-+            credential_protocol_version: _,
-+            credential_use_lock: _,
-+            credential_use_lock_mode: _,
-+            credential_mutation_lock: _,
-+            credential_startup_socket: _,
-+            credential_startup_nonce: _,
-             subcommand,
-             feature_toggles: _,
-             remote: _,
-@@ -3094,6 +3247,13 @@ enabled = true
+@@ -3006,6 +3145,13 @@ enabled = true
          let MultitoolCli {
              interactive,
              config_overrides: root_overrides,
@@ -278,7 +250,35 @@ index 1ef736b950..13742f1d0e 100644
              subcommand,
              feature_toggles: _,
              remote: _,
-@@ -3355,6 +3515,149 @@ enabled = true
+@@ -3044,6 +3190,13 @@ enabled = true
+         let MultitoolCli {
+             mut interactive,
+             config_overrides: mut root_overrides,
++            auth_file: _,
++            credential_protocol_version: _,
++            credential_use_lock: _,
++            credential_use_lock_mode: _,
++            credential_mutation_lock: _,
++            credential_startup_socket: _,
++            credential_startup_nonce: _,
+             subcommand,
+             feature_toggles: _,
+             remote: _,
+@@ -3088,6 +3241,13 @@ enabled = true
+         let MultitoolCli {
+             interactive,
+             config_overrides: root_overrides,
++            auth_file: _,
++            credential_protocol_version: _,
++            credential_use_lock: _,
++            credential_use_lock_mode: _,
++            credential_mutation_lock: _,
++            credential_startup_socket: _,
++            credential_startup_nonce: _,
+             subcommand,
+             feature_toggles: _,
+             remote: _,
+@@ -3349,6 +3509,149 @@ enabled = true
          }
      }
  
@@ -1321,7 +1321,7 @@ index 0000000000..cdfc62e54b
 +    assert!(status.success(), "lock helper failed with {status}");
 +}
 diff --git a/codex-rs/login/src/auth/manager.rs b/codex-rs/login/src/auth/manager.rs
-index 4e8f825ab2..49a6921bd9 100644
+index 05fbadd6cc..18d470c2ae 100644
 --- a/codex-rs/login/src/auth/manager.rs
 +++ b/codex-rs/login/src/auth/manager.rs
 @@ -58,6 +58,7 @@ use super::change_state::AuthChangeState;
@@ -1442,7 +1442,7 @@ index 4e8f825ab2..49a6921bd9 100644
  #[derive(Deserialize, Clone)]
  struct RefreshResponse {
      id_token: Option<String>,
-@@ -3309,6 +3334,12 @@ impl AuthManager {
+@@ -3341,6 +3366,12 @@ impl AuthManager {
          self.external_auth_provider().is_some()
      }
  
@@ -1455,7 +1455,7 @@ index 4e8f825ab2..49a6921bd9 100644
      pub fn is_workload_identity_selected(&self) -> bool {
          self.workload_identity_selected
      }
-@@ -3498,6 +3529,16 @@ impl AuthManager {
+@@ -3548,6 +3579,16 @@ impl AuthManager {
          {
              return Ok(());
          }
@@ -1472,7 +1472,7 @@ index 4e8f825ab2..49a6921bd9 100644
          let expected_account_id = auth_before_reload
              .as_ref()
              .and_then(CodexAuth::get_account_id);
-@@ -3538,6 +3579,41 @@ impl AuthManager {
+@@ -3588,6 +3629,41 @@ impl AuthManager {
                  REFRESH_TOKEN_UNKNOWN_MESSAGE.to_string(),
              ))
          })?;

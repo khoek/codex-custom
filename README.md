@@ -1,7 +1,7 @@
 # codex-custom
 
 This repository pins the upstream [OpenAI Codex](https://github.com/openai/codex)
-repository as a submodule at commit `4e51bfbacc2d1fd9b479350859c6bba652f1e853`
+repository as a submodule at commit `246e5bae5a370ab2ef7e379c2074ccd9f72817dc`
 from upstream `main`. The custom version is `0.170.0-k.4e51bfba`. It carries a
 small, ordered patch series:
 
@@ -138,7 +138,8 @@ supplied to a fresh interactive run or to `codex resume` and `codex fork`.
 Supervised interactive runs and runs using managed credential slots use the
 embedded server, not upstream's shared daemon. This keeps credential selection,
 lock ownership, and shutdown within the supervised process. Input awaiting image
-preparation is returned to the queue before the handoff is saved.
+preparation is returned to the queue before the handoff is saved. Pasted image files referenced
+by the saved queue or draft survive TUI exit cleanup.
 
 The start-immediately continuation preserves manually paused goals and leaves active goals active.
 It reactivates goals stopped by quota exhaustion or a recoverable error (`usage_limited` or
@@ -343,10 +344,12 @@ and testing.
 5. Apply the remaining patches and run `just fmt` from `codex/codex-rs`. Run every
    focused test plus the `codex-tui` and `codex-cli` crate suites, including CLI
    binary and integration tests (`cargo test -p codex-cli`, without `--lib`).
-   First build the shared TUI integration fixture with
-   `cargo build -p codex-rmcp-client --bin test_stdio_server`. Run the TUI suite
-   with `cargo nextest run -p codex-tui` so upstream's shared inline snapshot
-   helpers run in separate test processes.
+   Run the CLI suite first to build the `codex` executable used by the TUI integration
+   tests. Build their shared fixture with `cargo build -p codex-rmcp-client --bin test_stdio_server`.
+   Set `CARGO_BIN_EXE_codex` to the absolute path of the built debug CLI and run
+   `cargo nextest run -p codex-tui` so shared inline snapshot helpers run in separate
+   test processes. On Linux, unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XDG_SESSION_TYPE`
+   for the TUI suite so clipboard tests run headlessly.
    Build all three installer binaries with the canonical package command above so
    the code-mode host receives the pinned V8 sandbox artifacts. Library-only
    checks do not cover CLI subcommand exit paths. Auth-file

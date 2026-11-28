@@ -1,8 +1,8 @@
 diff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml
-index 4bccad35f3..ae1a55903b 100644
+index 7820314824..82f596a8e5 100644
 --- a/codex-rs/Cargo.toml
 +++ b/codex-rs/Cargo.toml
-@@ -174,7 +174,7 @@ members = [
+@@ -180,7 +180,7 @@ members = [
  resolver = "2"
  
  [workspace.package]
@@ -38,10 +38,10 @@ index 996f43b992..5ee1a2fdeb 100644
  Configuration
    [ok] config       loaded
 diff --git a/codex-rs/core/src/client.rs b/codex-rs/core/src/client.rs
-index 21060f212d..51fefd2b81 100644
+index 2beee06446..6d45bba01a 100644
 --- a/codex-rs/core/src/client.rs
 +++ b/codex-rs/core/src/client.rs
-@@ -1249,11 +1249,9 @@ impl ModelClient {
+@@ -1303,11 +1303,9 @@ impl ModelClient {
              prefix.push(instructions);
          }
          input.splice(0..0, prefix);
@@ -57,7 +57,7 @@ index 21060f212d..51fefd2b81 100644
          if !is_openai {
              for item in &mut input {
 diff --git a/codex-rs/core/src/compact.rs b/codex-rs/core/src/compact.rs
-index 497a8f5fa0..1d268588e0 100644
+index 4559e7d18c..2ab79a6e83 100644
 --- a/codex-rs/core/src/compact.rs
 +++ b/codex-rs/core/src/compact.rs
 @@ -304,6 +304,7 @@ async fn run_compact_task_inner_impl(
@@ -86,7 +86,7 @@ index 497a8f5fa0..1d268588e0 100644
                  retries += 1;
                  let Some(delay) = e.retry_delay(retries) else {
 diff --git a/codex-rs/core/src/responses_retry.rs b/codex-rs/core/src/responses_retry.rs
-index 79238cb0c7..c5ea87478e 100644
+index a0919ac407..62919cc918 100644
 --- a/codex-rs/core/src/responses_retry.rs
 +++ b/codex-rs/core/src/responses_retry.rs
 @@ -1,6 +1,6 @@
@@ -97,7 +97,7 @@ index 79238cb0c7..c5ea87478e 100644
  
  use std::time::Duration;
  
-@@ -44,6 +44,7 @@ pub(crate) fn is_terminal_sampling_outcome(error: &CodexErr) -> bool {
+@@ -45,6 +45,7 @@ pub(crate) fn is_terminal_sampling_outcome(error: &CodexErr) -> bool {
  
  pub(crate) struct ResponsesStreamRetryState {
      retries: u64,
@@ -105,7 +105,7 @@ index 79238cb0c7..c5ea87478e 100644
      connection_retries: u64,
      connection_retry_delay: Duration,
  }
-@@ -52,6 +53,7 @@ impl Default for ResponsesStreamRetryState {
+@@ -53,6 +54,7 @@ impl Default for ResponsesStreamRetryState {
      fn default() -> Self {
          Self {
              retries: 0,
@@ -113,7 +113,7 @@ index 79238cb0c7..c5ea87478e 100644
              connection_retries: 0,
              connection_retry_delay: INITIAL_CONNECTION_RETRY_DELAY,
          }
-@@ -98,6 +100,17 @@ pub(crate) async fn handle_response_stream_error(
+@@ -99,6 +101,17 @@ pub(crate) async fn handle_response_stream_error(
          ResponsesStreamRequest::Sampling => RetryOperation::Sampling,
          ResponsesStreamRequest::RemoteCompactionV2 => RetryOperation::RemoteCompactionV2,
      };
@@ -131,7 +131,7 @@ index 79238cb0c7..c5ea87478e 100644
      let retry_count = retry_state.retries.saturating_add(1);
      let Some(delay) = err.retry_delay(retry_count) else {
          return Err(err);
-@@ -193,6 +206,37 @@ pub(crate) async fn handle_response_stream_error(
+@@ -194,6 +207,37 @@ pub(crate) async fn handle_response_stream_error(
      Err(err)
  }
  
@@ -170,10 +170,10 @@ index 79238cb0c7..c5ea87478e 100644
      request: ResponsesStreamRequest,
      turn_context: &TurnContext,
 diff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs
-index 8852fc7ed4..22830c19cc 100644
+index 1c3f7c91b9..64de167f76 100644
 --- a/codex-rs/core/src/session/mod.rs
 +++ b/codex-rs/core/src/session/mod.rs
-@@ -6046,14 +6046,19 @@ impl Session {
+@@ -6387,14 +6387,19 @@ impl Session {
          message: impl Into<String>,
          codex_error: CodexErr,
      ) {
@@ -198,10 +198,10 @@ index 8852fc7ed4..22830c19cc 100644
          self.send_event(turn_context, event).await;
      }
 diff --git a/codex-rs/protocol/src/error.rs b/codex-rs/protocol/src/error.rs
-index 6e3e342a92..43ff4e64df 100644
+index 0cfca0cb50..84d4287bba 100644
 --- a/codex-rs/protocol/src/error.rs
 +++ b/codex-rs/protocol/src/error.rs
-@@ -84,6 +84,7 @@ pub struct CodexErr {
+@@ -92,6 +92,7 @@ pub struct CodexErr {
  enum RetryPolicy {
      Never,
      ServerDirected,
@@ -209,7 +209,7 @@ index 6e3e342a92..43ff4e64df 100644
      Backoff,
      FallBackToHttp,
  }
-@@ -465,6 +466,10 @@ impl CodexErr {
+@@ -482,6 +483,10 @@ impl CodexErr {
          match self.retry_policy() {
              RetryPolicy::Never => None,
              RetryPolicy::ServerDirected => self.server_retry_delay(),
@@ -220,15 +220,15 @@ index 6e3e342a92..43ff4e64df 100644
              RetryPolicy::Backoff | RetryPolicy::FallBackToHttp => Some(
                  self.server_retry_delay()
                      .unwrap_or_else(|| backoff(retry_count)),
-@@ -490,7 +495,6 @@ impl CodexErr {
+@@ -507,7 +512,6 @@ impl CodexErr {
              | CodexErrorDetails::Fatal(_)
              | CodexErrorDetails::UsageAccountingFailed(_)
              | CodexErrorDetails::UsageNotIncluded
 -            | CodexErrorDetails::QuotaExceeded
+             | CodexErrorDetails::APISpendLimitExceeded(_)
              | CodexErrorDetails::InvalidImageRequest()
              | CodexErrorDetails::InvalidRequest(_)
-             | CodexErrorDetails::InvalidAudioInput { .. }
-@@ -517,13 +521,15 @@ impl CodexErr {
+@@ -535,13 +539,15 @@ impl CodexErr {
              | CodexErrorDetails::WorkspaceAccessDenied(_)
              | CodexErrorDetails::AccessProgramNotEnabled(_)
              | CodexErrorDetails::MisalignmentPolicyViolation { .. } => RetryPolicy::Never,
@@ -248,10 +248,10 @@ index 6e3e342a92..43ff4e64df 100644
              | CodexErrorDetails::RequestTimeout
              | CodexErrorDetails::UnexpectedStatus(_)
 diff --git a/codex-rs/tui/src/app/background_requests.rs b/codex-rs/tui/src/app/background_requests.rs
-index bab924254d..5902fd30a0 100644
+index 18e626e571..d310c202ea 100644
 --- a/codex-rs/tui/src/app/background_requests.rs
 +++ b/codex-rs/tui/src/app/background_requests.rs
-@@ -862,27 +862,45 @@ pub(super) async fn fetch_account_rate_limits(
+@@ -866,27 +866,45 @@ pub(super) async fn fetch_account_rate_limits(
          .request_typed(ClientRequest::GetAccountRateLimits {
              request_id: request_id.clone(),
              params: Some(GetAccountRateLimitsParams {
@@ -303,10 +303,10 @@ index bab924254d..5902fd30a0 100644
  
  pub(super) async fn fetch_thread_usage(
 diff --git a/codex-rs/tui/src/app/input.rs b/codex-rs/tui/src/app/input.rs
-index 83ab2119d4..99a0ea4a07 100644
+index f52c35b12c..27608b1d0d 100644
 --- a/codex-rs/tui/src/app/input.rs
 +++ b/codex-rs/tui/src/app/input.rs
-@@ -558,12 +558,11 @@ impl App {
+@@ -642,12 +642,11 @@ impl App {
                  return;
              }
          }
@@ -325,10 +325,10 @@ index 83ab2119d4..99a0ea4a07 100644
              && self.chat_widget.no_modal_or_popup_active()
              // Alt+Left/Right are also natural word-motion keys in the composer. Keep agent
 diff --git a/codex-rs/tui/src/chatwidget/rate_limits.rs b/codex-rs/tui/src/chatwidget/rate_limits.rs
-index 12c0daa18b..014366e98b 100644
+index 3b431f95f3..1298cfefe7 100644
 --- a/codex-rs/tui/src/chatwidget/rate_limits.rs
 +++ b/codex-rs/tui/src/chatwidget/rate_limits.rs
-@@ -625,6 +625,13 @@ impl ChatWidget {
+@@ -645,6 +645,13 @@ impl ChatWidget {
              items,
              ..SelectionViewParams::picker()
          });
@@ -357,10 +357,10 @@ index 4b7d512f49..86e90e40d4 100644
  
      pub(crate) fn confirm_safety_buffered_retry(
 diff --git a/codex-rs/tui/src/multi_agents.rs b/codex-rs/tui/src/multi_agents.rs
-index dce8a9685a..a7ca5ba233 100644
+index aec5da6e76..44256a8a76 100644
 --- a/codex-rs/tui/src/multi_agents.rs
 +++ b/codex-rs/tui/src/multi_agents.rs
-@@ -19,9 +19,7 @@ use codex_protocol::ThreadId;
+@@ -26,9 +26,7 @@ use codex_protocol::ThreadId;
  use codex_protocol::openai_models::ReasoningEffort as ReasoningEffortConfig;
  use crossterm::event::KeyCode;
  use crossterm::event::KeyEvent;
@@ -370,7 +370,7 @@ index dce8a9685a..a7ca5ba233 100644
  use crossterm::event::KeyModifiers;
  use ratatui::style::Stylize;
  use ratatui::text::Line;
-@@ -112,8 +110,8 @@ pub(crate) fn next_agent_shortcut() -> crate::key_hint::KeyBinding {
+@@ -128,8 +126,8 @@ pub(crate) fn next_agent_shortcut() -> crate::key_hint::KeyBinding {
      crate::key_hint::alt(KeyCode::Right)
  }
  
@@ -381,7 +381,7 @@ index dce8a9685a..a7ca5ba233 100644
  pub(crate) fn previous_agent_shortcut_matches(
      key_event: KeyEvent,
      allow_word_motion_fallback: bool,
-@@ -122,8 +120,8 @@ pub(crate) fn previous_agent_shortcut_matches(
+@@ -138,8 +136,8 @@ pub(crate) fn previous_agent_shortcut_matches(
          || previous_agent_word_motion_fallback(key_event, allow_word_motion_fallback)
  }
  
@@ -392,7 +392,7 @@ index dce8a9685a..a7ca5ba233 100644
  pub(crate) fn next_agent_shortcut_matches(
      key_event: KeyEvent,
      allow_word_motion_fallback: bool,
-@@ -132,15 +130,12 @@ pub(crate) fn next_agent_shortcut_matches(
+@@ -148,15 +146,12 @@ pub(crate) fn next_agent_shortcut_matches(
          || next_agent_word_motion_fallback(key_event, allow_word_motion_fallback)
  }
  
@@ -410,7 +410,7 @@ index dce8a9685a..a7ca5ba233 100644
      allow_word_motion_fallback
          && matches!(
              key_event,
-@@ -153,20 +148,9 @@ fn previous_agent_word_motion_fallback(
+@@ -169,20 +164,9 @@ fn previous_agent_word_motion_fallback(
          )
  }
  
@@ -433,7 +433,7 @@ index dce8a9685a..a7ca5ba233 100644
      allow_word_motion_fallback
          && matches!(
              key_event,
-@@ -179,14 +163,6 @@ fn next_agent_word_motion_fallback(key_event: KeyEvent, allow_word_motion_fallba
+@@ -195,14 +179,6 @@ fn next_agent_word_motion_fallback(key_event: KeyEvent, allow_word_motion_fallba
          )
  }
  

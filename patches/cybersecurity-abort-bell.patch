@@ -1,8 +1,8 @@
 diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event_dispatch.rs
-index 3a8433243e..00f6909847 100644
+index 4e65d55925..13b5ba3f46 100644
 --- a/codex-rs/tui/src/app/event_dispatch.rs
 +++ b/codex-rs/tui/src/app/event_dispatch.rs
-@@ -621,6 +621,9 @@ impl App {
+@@ -694,6 +694,9 @@ impl App {
              AppEvent::RawOutputModeChanged { enabled } => {
                  self.apply_raw_output_mode(tui, enabled, /*notify*/ false);
              }
@@ -13,10 +13,10 @@ index 3a8433243e..00f6909847 100644
                  crate::boxed_future!(self.implement_plan_in_fresh_session(tui, app_server, plan)).await?;
              }
 diff --git a/codex-rs/tui/src/app_event.rs b/codex-rs/tui/src/app_event.rs
-index ebc48ef459..10c8bb8c5a 100644
+index 81db59d536..e0ed9e2557 100644
 --- a/codex-rs/tui/src/app_event.rs
 +++ b/codex-rs/tui/src/app_event.rs
-@@ -827,6 +827,9 @@ pub(crate) enum AppEvent {
+@@ -851,6 +851,9 @@ pub(crate) enum AppEvent {
          enabled: bool,
      },
  
@@ -27,7 +27,7 @@ index ebc48ef459..10c8bb8c5a 100644
      ImplementPlanInFreshSession {
          plan: String,
 diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
-index cdb3b0f0a9..e22bc183c3 100644
+index 76a0dd90dc..6d8e072825 100644
 --- a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 @@ -130,7 +130,17 @@ async fn app_server_cyber_policy_error_renders_dedicated_notice() {
@@ -50,10 +50,10 @@ index cdb3b0f0a9..e22bc183c3 100644
      let rendered = lines_to_single_string(&cells[0]);
      assert!(rendered.contains("This content can’t be shown"));
 diff --git a/codex-rs/tui/src/chatwidget/turn_runtime.rs b/codex-rs/tui/src/chatwidget/turn_runtime.rs
-index d1acdfcc5d..635ef65e96 100644
+index f9486a72e4..e6edcf1156 100644
 --- a/codex-rs/tui/src/chatwidget/turn_runtime.rs
 +++ b/codex-rs/tui/src/chatwidget/turn_runtime.rs
-@@ -444,6 +444,7 @@ impl ChatWidget {
+@@ -438,6 +438,7 @@ impl ChatWidget {
      }
  
      pub(super) fn on_cyber_policy_error(&mut self) {
@@ -62,10 +62,10 @@ index d1acdfcc5d..635ef65e96 100644
          self.input_queue.submit_pending_steers_after_interrupt = false;
          self.finalize_turn();
 diff --git a/codex-rs/tui/src/notifications/mod.rs b/codex-rs/tui/src/notifications/mod.rs
-index 260c026ab7..9af8d469d9 100644
+index 577d328ad6..3aa650da66 100644
 --- a/codex-rs/tui/src/notifications/mod.rs
 +++ b/codex-rs/tui/src/notifications/mod.rs
-@@ -55,6 +55,10 @@ pub fn detect_backend(method: NotificationMethod) -> DesktopNotificationBackend
+@@ -53,6 +53,10 @@ pub fn detect_backend(method: NotificationMethod) -> DesktopNotificationBackend
      DesktopNotificationBackend::for_method(method)
  }
  
@@ -73,14 +73,14 @@ index 260c026ab7..9af8d469d9 100644
 +    BelBackend.notify("")
 +}
 +
- fn supports_osc9(terminal: &TerminalInfo) -> bool {
-     matches!(
-         terminal.name,
+ #[cfg(test)]
+ mod tests {
+     use super::detect_backend;
 diff --git a/codex-rs/tui/src/tui.rs b/codex-rs/tui/src/tui.rs
-index e32f831d55..7eef79f550 100644
+index ab0d1a1d52..cb88648c17 100644
 --- a/codex-rs/tui/src/tui.rs
 +++ b/codex-rs/tui/src/tui.rs
-@@ -1142,6 +1142,13 @@ impl Tui {
+@@ -1180,6 +1180,13 @@ impl Tui {
          }
      }
  
@@ -92,5 +92,5 @@ index e32f831d55..7eef79f550 100644
 +    }
 +
      pub fn event_stream(&self) -> Pin<Box<dyn Stream<Item = TuiEvent> + Send + 'static>> {
-         #[cfg(unix)]
-         let stream = TuiEventStream::new(
+         Box::pin(self.input_stream())
+     }

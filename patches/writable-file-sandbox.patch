@@ -1,8 +1,8 @@
 diff --git a/codex-rs/linux-sandbox/src/bwrap.rs b/codex-rs/linux-sandbox/src/bwrap.rs
-index f822a6daec..a11da5ea5f 100644
+index 8bcc877e09..654f9b7f57 100644
 --- a/codex-rs/linux-sandbox/src/bwrap.rs
 +++ b/codex-rs/linux-sandbox/src/bwrap.rs
-@@ -669,7 +669,13 @@ fn create_filesystem_args(
+@@ -663,7 +663,13 @@ fn create_filesystem_args(
              })
              .cloned()
              .collect();
