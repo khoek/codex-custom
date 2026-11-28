@@ -2,7 +2,7 @@
 
 This repository pins the upstream [OpenAI Codex](https://github.com/openai/codex)
 repository as a submodule at commit `246e5bae5a370ab2ef7e379c2074ccd9f72817dc`
-from upstream `main`. The custom version is `0.170.0-k.4e51bfba`. It carries a
+from upstream `main`. The custom version is `0.173.0-k.246e5bae`. It carries a
 small, ordered patch series:
 
 1. [`patches/codex-customizations.patch`](patches/codex-customizations.patch)
@@ -76,7 +76,7 @@ credential rotation. ChatGPT account `UsageLimitReached` errors retain supervise
 
 The companion test patch has no runtime effect. It keeps the original
 customizations' tests separate from their implementation and records the
-expected auto-dismissed UI and `0.170.0-k.4e51bfba` snapshot output.
+expected auto-dismissed UI and `0.173.0-k.246e5bae` snapshot output.
 
 The quota patch adds `--exit-on-quota-exceeded` to interactive Codex. With the
 flag present, a terminal typed `UsageLimitExceeded` error from the primary
