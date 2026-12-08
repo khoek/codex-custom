@@ -1,22 +1,33 @@
 diff --git a/codex-rs/linux-sandbox/src/bwrap.rs b/codex-rs/linux-sandbox/src/bwrap.rs
-index 8bcc877e09..654f9b7f57 100644
+index 56ec97dd75..264d4686ec 100644
 --- a/codex-rs/linux-sandbox/src/bwrap.rs
 +++ b/codex-rs/linux-sandbox/src/bwrap.rs
-@@ -663,7 +663,13 @@ fn create_filesystem_args(
-             })
-             .cloned()
-             .collect();
--        let protected_metadata_names = &writable_root.protected_metadata_names;
-+        // A regular-file bind cannot contain repository metadata. Directory masks
-+        // beneath it would make bubblewrap fail with ENOTDIR before tool startup.
-+        let protected_metadata_names = if fs::metadata(mount_root)?.is_file() {
-+            &[]
-+        } else {
-+            writable_root.protected_metadata_names.as_slice()
-+        };
-         append_metadata_path_masks_for_writable_root(
-             &mut read_only_subpaths,
-             root,
+@@ -648,6 +648,7 @@ fn create_filesystem_args(
+         }
+         append_daemon_socket_masks(&mut bwrap_args.args, mount_root, &daemon_directories)?;
+ 
++        let file_mount = fs::metadata(mount_root)?.is_file();
+         let mut read_only_mounts = IndexSet::new();
+         for writable_root in aliases {
+             let root = writable_root.root.as_path();
+@@ -674,10 +675,13 @@ fn create_filesystem_args(
+                 };
+                 *deferred_by_path.entry(target).or_insert(false) |= deferred;
+             }
+-            for name in &writable_root.protected_metadata_names {
+-                deferred_by_path
+-                    .entry(mount_root.join(name))
+-                    .or_insert(false);
++            // A regular-file bind cannot contain directory metadata mounts.
++            if !file_mount {
++                for name in &writable_root.protected_metadata_names {
++                    deferred_by_path
++                        .entry(mount_root.join(name))
++                        .or_insert(false);
++                }
+             }
+             deferred_by_path.sort_by_key(|path, _| path_depth(path));
+             for (subpath, deferred) in deferred_by_path {
 diff --git a/codex-rs/linux-sandbox/src/bwrap_tests.rs b/codex-rs/linux-sandbox/src/bwrap_tests.rs
 index 227ad13ece..631c9c785a 100644
 --- a/codex-rs/linux-sandbox/src/bwrap_tests.rs

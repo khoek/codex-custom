@@ -1,8 +1,8 @@
 diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
-index 692d6c60bf..be62e89f7d 100644
+index 16ca1e11c5..b8d38912da 100644
 --- a/codex-rs/Cargo.lock
 +++ b/codex-rs/Cargo.lock
-@@ -4190,6 +4190,7 @@ dependencies = [
+@@ -4204,6 +4204,7 @@ dependencies = [
   "http 1.4.0",
   "jsonwebtoken",
   "keyring",
@@ -11,10 +11,10 @@ index 692d6c60bf..be62e89f7d 100644
   "once_cell",
   "opentelemetry_sdk",
 diff --git a/codex-rs/app-server/src/request_processors/thread_processor.rs b/codex-rs/app-server/src/request_processors/thread_processor.rs
-index 40bc00f131..c6ffe2b431 100644
+index 90e10a8d41..69926cce58 100644
 --- a/codex-rs/app-server/src/request_processors/thread_processor.rs
 +++ b/codex-rs/app-server/src/request_processors/thread_processor.rs
-@@ -6186,9 +6186,13 @@ impl ThreadRequestProcessor {
+@@ -6223,9 +6223,13 @@ impl ThreadRequestProcessor {
      }
  
      /// Local discovery matches each recorded creator ID to the current login. Threads with
@@ -52,7 +52,7 @@ index 85e6bc85c2..24b67248b1 100644
          || thread.rollout_path.is_none()
          || (thread.creator_user_id.is_none() && thread.creator_account_id.is_none())
 diff --git a/codex-rs/cli/src/doctor.rs b/codex-rs/cli/src/doctor.rs
-index 16b1e1fa9f..107e10e6d3 100644
+index 613aabfa0e..fce4327820 100644
 --- a/codex-rs/cli/src/doctor.rs
 +++ b/codex-rs/cli/src/doctor.rs
 @@ -56,6 +56,7 @@ use codex_login::CODEX_ACCESS_TOKEN_ENV_VAR;
@@ -63,9 +63,9 @@ index 16b1e1fa9f..107e10e6d3 100644
  use codex_login::default_client::create_client_without_request_logging;
  use codex_login::default_client::default_headers;
  use codex_login::load_auth_dot_json;
-@@ -1229,7 +1230,7 @@ fn config_toml_details(config: &Config, details: &mut Vec<String>) {
+@@ -1232,7 +1233,7 @@ fn config_toml_details(config: &Config, details: &mut Vec<String>) {
  
- fn auth_check(config: &Config) -> DoctorCheck {
+ fn auth_check(config: &Config, workload_identity_authenticated: bool) -> DoctorCheck {
      let mut details = Vec::new();
 -    let auth_path = config.codex_home.join("auth.json");
 +    let auth_path = auth_file_path(config.codex_home.as_path());
@@ -73,10 +73,10 @@ index 16b1e1fa9f..107e10e6d3 100644
          "auth storage mode: {:?}",
          config.cli_auth_credentials_store_mode
 diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
-index 8aac87fa90..4e41dd28a3 100644
+index 61be6e8f08..a567bec95f 100644
 --- a/codex-rs/cli/src/main.rs
 +++ b/codex-rs/cli/src/main.rs
-@@ -131,6 +131,91 @@ struct MultitoolCli {
+@@ -128,6 +128,91 @@ struct MultitoolCli {
      #[clap(flatten)]
      pub config_overrides: CliConfigOverrides,
  
@@ -168,8 +168,8 @@ index 8aac87fa90..4e41dd28a3 100644
      #[clap(flatten)]
      pub feature_toggles: FeatureToggles,
  
-@@ -1091,6 +1176,13 @@ async fn dispatch_cli(
- ) -> anyhow::Result<Option<impl Future<Output = anyhow::Result<ExitCode>>>> {
+@@ -1115,6 +1200,13 @@ async fn dispatch_cli(
+     config_override_args::expand_flags(&mut cli)?;
      let MultitoolCli {
          config_overrides: mut root_config_overrides,
 +        auth_file,
@@ -179,13 +179,13 @@ index 8aac87fa90..4e41dd28a3 100644
 +        credential_mutation_lock,
 +        credential_startup_socket,
 +        credential_startup_nonce,
-         feature_toggles,
+         feature_toggles: _,
          remote,
          mut interactive,
-@@ -1106,6 +1198,53 @@ async fn dispatch_cli(
+@@ -1128,6 +1220,53 @@ async fn dispatch_cli(
+     interactive.daemon_cli_executable = daemon_cli_executable
          .clone()
          .and_then(|path| AbsolutePathBuf::from_absolute_path(path).ok());
-     reject_unsupported_worktree_for_subcommand(interactive.shared.worktree, &subcommand)?;
 +    let managed_credential = match (
 +        auth_file,
 +        credential_protocol_version,
@@ -233,10 +233,10 @@ index 8aac87fa90..4e41dd28a3 100644
 +            startup_nonce,
 +        )?;
 +    }
-     // Fold --enable/--disable into config overrides so they flow to all subcommands.
-     let toggle_overrides = feature_toggles.to_overrides()?;
-     root_config_overrides.raw_overrides.extend(toggle_overrides);
-@@ -3006,6 +3145,13 @@ enabled = true
+     let agents_options = match &subcommand {
+         Some(Subcommand::Agents(options)) => Some(options),
+         _ => None,
+@@ -2997,6 +3136,13 @@ enabled = true
          let MultitoolCli {
              interactive,
              config_overrides: root_overrides,
@@ -250,21 +250,7 @@ index 8aac87fa90..4e41dd28a3 100644
              subcommand,
              feature_toggles: _,
              remote: _,
-@@ -3044,6 +3190,13 @@ enabled = true
-         let MultitoolCli {
-             mut interactive,
-             config_overrides: mut root_overrides,
-+            auth_file: _,
-+            credential_protocol_version: _,
-+            credential_use_lock: _,
-+            credential_use_lock_mode: _,
-+            credential_mutation_lock: _,
-+            credential_startup_socket: _,
-+            credential_startup_nonce: _,
-             subcommand,
-             feature_toggles: _,
-             remote: _,
-@@ -3088,6 +3241,13 @@ enabled = true
+@@ -3035,6 +3181,13 @@ enabled = true
          let MultitoolCli {
              interactive,
              config_overrides: root_overrides,
@@ -278,7 +264,21 @@ index 8aac87fa90..4e41dd28a3 100644
              subcommand,
              feature_toggles: _,
              remote: _,
-@@ -3349,6 +3509,149 @@ enabled = true
+@@ -3075,6 +3228,13 @@ enabled = true
+         let MultitoolCli {
+             interactive,
+             config_overrides: root_overrides,
++            auth_file: _,
++            credential_protocol_version: _,
++            credential_use_lock: _,
++            credential_use_lock_mode: _,
++            credential_mutation_lock: _,
++            credential_startup_socket: _,
++            credential_startup_nonce: _,
+             subcommand,
+             feature_toggles: _,
+             remote: _,
+@@ -3340,6 +3500,149 @@ enabled = true
          }
      }
  
@@ -429,7 +429,7 @@ index 8aac87fa90..4e41dd28a3 100644
      fn approve_for_me_defaults_propagate_from_root_to_exec() {
          let exec = finalize_exec_from_args(&["codex", "--approve-for-me", "exec", "summarize"]);
 diff --git a/codex-rs/cli/src/snapshots/codex__exec_server_args_tests__exec_server_help_documents_remote_options.snap b/codex-rs/cli/src/snapshots/codex__exec_server_args_tests__exec_server_help_documents_remote_options.snap
-index 3d634462ad..9e33a2887b 100644
+index 3638e638ee..ae01782ff9 100644
 --- a/codex-rs/cli/src/snapshots/codex__exec_server_args_tests__exec_server_help_documents_remote_options.snap
 +++ b/codex-rs/cli/src/snapshots/codex__exec_server_args_tests__exec_server_help_documents_remote_options.snap
 @@ -1,5 +1,6 @@
@@ -439,30 +439,29 @@ index 3d634462ad..9e33a2887b 100644
  expression: help_text
  ---
  [EXPERIMENTAL] Run the standalone exec-server service
-@@ -21,17 +22,10 @@ Options:
-           'sandbox_permissions=["disk-full-read-access"]'` - `-c
-           shell_environment_policy.inherit=all`
+@@ -18,16 +19,10 @@ Options:
+           paths for nested keys. Values are parsed as TOML or, if parsing fails,
+           as literal strings.
  
 -      --enable <FEATURE>
--          Enable a feature (repeatable). Equivalent to `-c features.<name>=true`
+-          Enable a feature (repeatable)
 -
        --strict-config
            Error out when config.toml contains fields that are not recognized by
            this version of Codex
  
 -      --disable <FEATURE>
--          Disable a feature (repeatable). Equivalent to `-c
--          features.<name>=false`
+-          Disable a feature (repeatable)
 -
        --linux-sandbox-pid-namespace <MODE>
            Linux PID namespace: isolate (default) or inherit. Inherit allows
            signals to other same-UID processes; enable only when provisioning a
-@@ -63,11 +57,18 @@ Options:
+@@ -59,11 +54,17 @@ Options:
            Transport endpoint URL. Supported values: `ws://IP:PORT` (default),
-           `stdio`, `stdio://`
+           `stdio`, `stdio://`, `stdio-mux`
  
 +      --enable <FEATURE>
-+          Enable a feature (repeatable). Equivalent to `-c features.<name>=true`
++          Enable a feature (repeatable)
 +
        --ws-auth <MODE>
            Authentication mode for incoming WebSocket connections
@@ -470,8 +469,7 @@ index 3d634462ad..9e33a2887b 100644
            [possible values: capability-token, signed-bearer-token]
  
 +      --disable <FEATURE>
-+          Disable a feature (repeatable). Equivalent to `-c
-+          features.<name>=false`
++          Disable a feature (repeatable)
 +
        --ws-token-file <PATH>
            Absolute path to the capability-token file
@@ -1321,7 +1319,7 @@ index 0000000000..cdfc62e54b
 +    assert!(status.success(), "lock helper failed with {status}");
 +}
 diff --git a/codex-rs/login/src/auth/manager.rs b/codex-rs/login/src/auth/manager.rs
-index 05fbadd6cc..18d470c2ae 100644
+index d2b789c2f0..be2ec7cd75 100644
 --- a/codex-rs/login/src/auth/manager.rs
 +++ b/codex-rs/login/src/auth/manager.rs
 @@ -58,6 +58,7 @@ use super::change_state::AuthChangeState;
@@ -1332,7 +1330,7 @@ index 05fbadd6cc..18d470c2ae 100644
  use super::external_bearer::BearerTokenRefresher;
  use super::revoke::revoke_auth_tokens;
  use super::workload_identity::WorkloadIdentityExternalAuth;
-@@ -1020,6 +1021,7 @@ fn persist_agent_identity_record(
+@@ -1033,6 +1034,7 @@ fn persist_agent_identity_record(
      storage: &Arc<dyn AuthStorageBackend>,
      record: AgentIdentityAuthRecord,
  ) -> std::io::Result<()> {
@@ -1340,7 +1338,7 @@ index 05fbadd6cc..18d470c2ae 100644
      let _commit = storage.lock_for_write()?;
      let mut guard = auth_dot_json
          .lock()
-@@ -1079,7 +1081,11 @@ pub fn logout(
+@@ -1092,7 +1094,11 @@ pub fn logout(
      auth_credentials_store_mode: AuthCredentialsStoreMode,
      keyring_backend_kind: AuthKeyringBackendKind,
  ) -> std::io::Result<bool> {
@@ -1353,7 +1351,7 @@ index 05fbadd6cc..18d470c2ae 100644
          return Ok(false);
      }
      let storage = create_auth_storage(
-@@ -1253,6 +1259,7 @@ pub fn save_auth(
+@@ -1266,6 +1272,7 @@ pub fn save_auth(
      auth_credentials_store_mode: AuthCredentialsStoreMode,
      keyring_backend_kind: AuthKeyringBackendKind,
  ) -> std::io::Result<()> {
@@ -1361,7 +1359,7 @@ index 05fbadd6cc..18d470c2ae 100644
      let storage = create_auth_storage(
          codex_home.to_path_buf(),
          auth_credentials_store_mode,
-@@ -1836,20 +1843,30 @@ async fn request_chatgpt_token_refresh(
+@@ -1849,20 +1856,30 @@ async fn request_chatgpt_token_refresh(
                  return Err(denied.into());
              }
              let status = rejection.status;
@@ -1397,7 +1395,7 @@ index 05fbadd6cc..18d470c2ae 100644
                  )))
              }
          }
-@@ -1860,10 +1877,7 @@ async fn request_chatgpt_token_refresh(
+@@ -1873,10 +1890,7 @@ async fn request_chatgpt_token_refresh(
      }
  }
  
@@ -1409,7 +1407,7 @@ index 05fbadd6cc..18d470c2ae 100644
      let normalized_code = code.map(str::to_ascii_lowercase);
      let reason = match normalized_code.as_deref() {
          Some("refresh_token_expired") => RefreshTokenFailedReason::Expired,
-@@ -1872,10 +1886,6 @@ fn classify_refresh_token_failure(
+@@ -1885,10 +1899,6 @@ fn classify_refresh_token_failure(
          _ => RefreshTokenFailedReason::Other,
      };
  
@@ -1420,7 +1418,7 @@ index 05fbadd6cc..18d470c2ae 100644
      let message = match reason {
          RefreshTokenFailedReason::Expired => REFRESH_TOKEN_EXPIRED_MESSAGE.to_string(),
          RefreshTokenFailedReason::Exhausted => REFRESH_TOKEN_REUSED_MESSAGE.to_string(),
-@@ -1886,6 +1896,21 @@ fn classify_refresh_token_failure(
+@@ -1899,6 +1909,21 @@ fn classify_refresh_token_failure(
      RefreshTokenFailedError::new(reason, message)
  }
  
@@ -1442,7 +1440,7 @@ index 05fbadd6cc..18d470c2ae 100644
  #[derive(Deserialize, Clone)]
  struct RefreshResponse {
      id_token: Option<String>,
-@@ -3341,6 +3366,12 @@ impl AuthManager {
+@@ -3354,6 +3379,12 @@ impl AuthManager {
          self.external_auth_provider().is_some()
      }
  
@@ -1455,7 +1453,7 @@ index 05fbadd6cc..18d470c2ae 100644
      pub fn is_workload_identity_selected(&self) -> bool {
          self.workload_identity_selected
      }
-@@ -3548,6 +3579,16 @@ impl AuthManager {
+@@ -3582,6 +3613,16 @@ impl AuthManager {
          {
              return Ok(());
          }
@@ -1472,7 +1470,7 @@ index 05fbadd6cc..18d470c2ae 100644
          let expected_account_id = auth_before_reload
              .as_ref()
              .and_then(CodexAuth::get_account_id);
-@@ -3588,6 +3629,41 @@ impl AuthManager {
+@@ -3622,6 +3663,41 @@ impl AuthManager {
                  REFRESH_TOKEN_UNKNOWN_MESSAGE.to_string(),
              ))
          })?;
@@ -1704,7 +1702,7 @@ index 7da2c9c011..0424e837aa 100644
  async fn file_storage_round_trips_agent_identity_auth() -> anyhow::Result<()> {
      let codex_home = tempdir()?;
 diff --git a/codex-rs/login/src/lib.rs b/codex-rs/login/src/lib.rs
-index 2d896b4f34..5b977424b4 100644
+index 4c8b272089..abb09a7655 100644
 --- a/codex-rs/login/src/lib.rs
 +++ b/codex-rs/login/src/lib.rs
 @@ -53,6 +53,7 @@ pub use auth::CLIENT_ID_OVERRIDE_ENV_VAR;
@@ -1715,16 +1713,16 @@ index 2d896b4f34..5b977424b4 100644
  pub use auth::ExternalAuth;
  pub use auth::ExternalAuthFuture;
  pub use auth::ExternalAuthRefreshContext;
-@@ -63,6 +64,8 @@ pub use auth::REVOKE_TOKEN_URL_OVERRIDE_ENV_VAR;
- pub use auth::RefreshTokenError;
+@@ -64,6 +65,8 @@ pub use auth::RefreshTokenError;
  pub use auth::RequestAuthChange;
  pub use auth::UnauthorizedRecovery;
+ pub use auth::WorkloadIdentityAccount;
 +pub use auth::auth_file_path;
 +pub use auth::configure_credential_locks;
  pub use auth::default_client;
  pub use auth::enforce_login_restrictions;
  pub use auth::is_workload_identity_selected;
-@@ -73,10 +76,13 @@ pub use auth::login_with_bedrock_access_keys;
+@@ -74,10 +77,13 @@ pub use auth::login_with_bedrock_access_keys;
  pub use auth::login_with_bedrock_api_key;
  pub use auth::logout;
  pub use auth::logout_with_revoke;

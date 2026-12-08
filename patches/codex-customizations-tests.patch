@@ -1,8 +1,8 @@
 diff --git a/codex-rs/codex-api/src/api_bridge_tests.rs b/codex-rs/codex-api/src/api_bridge_tests.rs
-index e49d5ddb46..1af06b9e7d 100644
+index 3cbdf860d0..6795307910 100644
 --- a/codex-rs/codex-api/src/api_bridge_tests.rs
 +++ b/codex-rs/codex-api/src/api_bridge_tests.rs
-@@ -34,18 +34,16 @@ async fn http_policy_capacity_preserves_retry_advice_and_terminal_behavior() {
+@@ -39,18 +39,16 @@ async fn http_policy_capacity_preserves_retry_advice_and_terminal_behavior() {
                  ),
                  retry_after: advice,
              }));
@@ -31,7 +31,7 @@ index e49d5ddb46..1af06b9e7d 100644
          }
      }
  }
-@@ -123,7 +121,7 @@ async fn http_retry_deadline_survives_mapping_and_respects_terminal_errors() {
+@@ -128,7 +126,7 @@ async fn http_retry_deadline_survives_mapping_and_respects_terminal_errors() {
      for (status, code, retryable) in [
          (503, "server_is_overloaded", true),
          (429, "rate_limit_exceeded", true),
@@ -40,7 +40,7 @@ index e49d5ddb46..1af06b9e7d 100644
          (429, "usage_limit_reached", false),
          (400, "cyber_policy", false),
      ] {
-@@ -144,7 +142,7 @@ async fn http_retry_deadline_survives_mapping_and_respects_terminal_errors() {
+@@ -149,7 +147,7 @@ async fn http_retry_deadline_survives_mapping_and_respects_terminal_errors() {
              retryable.then_some(Duration::from_secs(6)),
              "{code}",
          );
@@ -49,7 +49,7 @@ index e49d5ddb46..1af06b9e7d 100644
              assert_eq!(
                  (
                      error.to_codex_protocol_error(),
-@@ -172,7 +170,7 @@ fn map_http_error_classifies_provider_codes() {
+@@ -177,7 +175,7 @@ fn map_http_error_classifies_provider_codes() {
              503,
              "server_is_overloaded",
              CodexErrorInfo::ServerOverloaded,
@@ -157,10 +157,10 @@ index e82a0b4780..4951ab0611 100644
          }
          let event = json!({"type": "error", "headers": {"Retry-After": "9"}, "error": {"code": code, "headers": {"Retry-After": "3"}}});
 diff --git a/codex-rs/core/src/guardian/tests.rs b/codex-rs/core/src/guardian/tests.rs
-index 22b75c9daf..d8923fd40b 100644
+index 21cf8362d5..926cdb6111 100644
 --- a/codex-rs/core/src/guardian/tests.rs
 +++ b/codex-rs/core/src/guardian/tests.rs
-@@ -2609,6 +2609,12 @@ async fn guardian_review_retries_transient_session_failure_then_approves() -> an
+@@ -2617,6 +2617,12 @@ async fn guardian_review_retries_transient_session_failure_then_approves() -> an
                  "server_is_overloaded",
                  "temporary reviewer overload",
              ),
@@ -173,7 +173,7 @@ index 22b75c9daf..d8923fd40b 100644
              sse(vec![
                  ev_response_created("resp-approved"),
                  ev_assistant_message("msg-approved", &approval),
-@@ -2640,7 +2646,7 @@ async fn guardian_review_retries_transient_session_failure_then_approves() -> an
+@@ -2648,7 +2654,7 @@ async fn guardian_review_retries_transient_session_failure_then_approves() -> an
          metadata.guardian_session_kind,
          Some(codex_analytics::GuardianReviewSessionKind::TrunkReused)
      ));
@@ -183,12 +183,12 @@ index 22b75c9daf..d8923fd40b 100644
  }
  
 diff --git a/codex-rs/core/src/responses_retry_tests.rs b/codex-rs/core/src/responses_retry_tests.rs
-index 65aa29397c..df50e38f97 100644
+index 33ce59f386..b5ae419033 100644
 --- a/codex-rs/core/src/responses_retry_tests.rs
 +++ b/codex-rs/core/src/responses_retry_tests.rs
-@@ -13,6 +13,66 @@ use tokio::sync::Mutex;
- use tokio::time::Instant;
- use tracing_test::internal::MockWriter;
+@@ -55,6 +55,66 @@ async fn first_websocket_rate_limit_notice_requires_a_long_sampling_delay() {
+     ));
+ }
  
 +#[tokio::test]
 +async fn api_quota_retries_outlive_stream_budgets_for_sampling_and_compaction() {
@@ -254,7 +254,7 @@ index 65aa29397c..df50e38f97 100644
  async fn sampling_retry_logs_stream_error_context() {
      let (_session, turn_context) = make_session_and_context().await;
 diff --git a/codex-rs/core/tests/suite/client.rs b/codex-rs/core/tests/suite/client.rs
-index 203009cdd7..13acb273d7 100644
+index e54ffc891b..e02bb097db 100644
 --- a/codex-rs/core/tests/suite/client.rs
 +++ b/codex-rs/core/tests/suite/client.rs
 @@ -56,6 +56,7 @@ use codex_protocol::models::ResponseItem;
@@ -287,7 +287,7 @@ index 203009cdd7..13acb273d7 100644
  use tempfile::TempDir;
  use uuid::Uuid;
  use wiremock::Mock;
-@@ -4070,6 +4074,170 @@ async fn usage_limit_error_emits_rate_limit_event() -> anyhow::Result<()> {
+@@ -4076,6 +4080,170 @@ async fn usage_limit_error_emits_rate_limit_event() -> anyhow::Result<()> {
      Ok(())
  }
  
@@ -459,7 +459,7 @@ index 203009cdd7..13acb273d7 100644
  async fn context_window_error_sets_total_tokens_to_model_window() -> anyhow::Result<()> {
      skip_if_no_network!(Ok(()));
 diff --git a/codex-rs/core/tests/suite/client_websockets.rs b/codex-rs/core/tests/suite/client_websockets.rs
-index 869f396a75..d7aaeb5a26 100644
+index 2a2ecde76d..85f085cbe1 100644
 --- a/codex-rs/core/tests/suite/client_websockets.rs
 +++ b/codex-rs/core/tests/suite/client_websockets.rs
 @@ -272,6 +272,70 @@ async fn responses_websocket_preserves_raw_tool_metadata_for_openai_custom_endpo
@@ -564,10 +564,10 @@ index 869f396a75..d7aaeb5a26 100644
      server.shutdown().await;
  }
 diff --git a/codex-rs/core/tests/suite/compact.rs b/codex-rs/core/tests/suite/compact.rs
-index d72ff03ab1..f6fe93ff7e 100644
+index 0f01ade963..b1b578873f 100644
 --- a/codex-rs/core/tests/suite/compact.rs
 +++ b/codex-rs/core/tests/suite/compact.rs
-@@ -4025,7 +4025,7 @@ async fn manual_local_compaction_retries_only_when_the_error_allows_it() -> Resu
+@@ -4115,7 +4115,7 @@ async fn manual_local_compaction_retries_only_when_the_error_allows_it() -> Resu
          .set_body_json(json!({ "error": { "code": "server_is_overloaded" } }));
      for (failure, expected_requests) in [
          (invalid_request_response("invalid compact input"), 1),
@@ -576,7 +576,7 @@ index d72ff03ab1..f6fe93ff7e 100644
          (overload.insert_header("Retry-After", "0"), 2),
      ] {
          let server = start_mock_server().await;
-@@ -6854,10 +6854,19 @@ async fn remote_v2_compaction_refreshes_instructions_and_preserves_them_on_cold_
+@@ -6945,10 +6945,19 @@ async fn remote_v2_compaction_refreshes_instructions_and_preserves_them_on_cold_
      assert_eq!(requests.len(), 4);
      assert_single_instruction_fragment(&requests[3], &new_fragment);
      let resumed_input = requests[3].input();
@@ -818,10 +818,10 @@ index a88701527f..d414c8b44c 100644
      }
      assert_eq!(actual_instructions, expected_instructions);
 diff --git a/codex-rs/core/tests/suite/retry_after.rs b/codex-rs/core/tests/suite/retry_after.rs
-index 353cb24d43..aef009bece 100644
+index 55090d7205..11c806fb1b 100644
 --- a/codex-rs/core/tests/suite/retry_after.rs
 +++ b/codex-rs/core/tests/suite/retry_after.rs
-@@ -500,7 +500,7 @@ async fn exhausted_http_retries_preserve_deadline_through_error_mapping() {
+@@ -511,7 +511,7 @@ async fn exhausted_http_retries_preserve_deadline_through_error_mapping() {
  }
  
  /// Retry advice changes delays but never extends either retry budget or its displayed count.
@@ -830,7 +830,7 @@ index 353cb24d43..aef009bece 100644
  #[test_case::test_case(Some("0"), 0, 3; "advice_without_stream_retries")]
  #[test_case::test_case(Some("0"), 2, 9; "advice_with_stream_retries")]
  #[tokio::test(flavor = "current_thread")]
-@@ -563,13 +563,9 @@ async fn responses_http_overload_respects_retry_limits(
+@@ -574,13 +574,9 @@ async fn responses_http_overload_respects_retry_limits(
      .expect("overload retries should finish the turn within 10 seconds");
  
      assert_eq!(error_events, 1);
@@ -847,7 +847,7 @@ index 353cb24d43..aef009bece 100644
      assert_eq!(reconnect_messages, expected_messages);
      let request_count = server
          .received_requests()
-@@ -938,7 +934,7 @@ async fn compact_v2_rate_limit_uses_server_advice(
+@@ -949,7 +945,7 @@ async fn compact_v2_rate_limit_uses_server_advice(
      Ok(())
  }
  
@@ -856,7 +856,7 @@ index 353cb24d43..aef009bece 100644
  #[tokio::test(flavor = "current_thread")]
  async fn compact_v2_overload_without_retry_after_exhausts_request_retries() -> Result<()> {
      skip_if_no_network!(Ok(()));
-@@ -965,7 +961,7 @@ async fn compact_v2_overload_without_retry_after_exhausts_request_retries() -> R
+@@ -976,7 +972,7 @@ async fn compact_v2_overload_without_retry_after_exhausts_request_retries() -> R
          .with_auth(CodexAuth::create_dummy_chatgpt_auth_for_testing())
          .with_config(|config| {
              config.model_provider.request_max_retries = Some(2);
@@ -865,7 +865,7 @@ index 353cb24d43..aef009bece 100644
          })
          .build_with_auto_env(&server)
          .await?;
-@@ -1270,21 +1266,24 @@ async fn sse_failure_uses_server_advice(
+@@ -1281,21 +1277,24 @@ async fn sse_failure_uses_server_advice(
      Ok(())
  }
  
@@ -899,7 +899,7 @@ index 353cb24d43..aef009bece 100644
      )
      .await;
      let test = test_codex()
-@@ -1295,7 +1294,7 @@ async fn sse_overload_with_retry_after_is_terminal() -> Result<()> {
+@@ -1306,7 +1305,7 @@ async fn sse_overload_with_retry_after_is_terminal() -> Result<()> {
          .build_with_auto_env(&server)
          .await?;
  
@@ -908,7 +908,7 @@ index 353cb24d43..aef009bece 100644
  
      let mut error_events = 0;
      let mut stream_error_events = 0;
-@@ -1325,8 +1324,8 @@ async fn sse_overload_with_retry_after_is_terminal() -> Result<()> {
+@@ -1336,8 +1335,8 @@ async fn sse_overload_with_retry_after_is_terminal() -> Result<()> {
      }
  
      assert_eq!(error_events, 1);
@@ -919,7 +919,7 @@ index 353cb24d43..aef009bece 100644
      let request_count = server
          .received_requests()
          .await
-@@ -1334,7 +1333,26 @@ async fn sse_overload_with_retry_after_is_terminal() -> Result<()> {
+@@ -1345,7 +1344,26 @@ async fn sse_overload_with_retry_after_is_terminal() -> Result<()> {
          .into_iter()
          .filter(|request| request.url.path() == "/v1/responses")
          .count();
@@ -947,7 +947,7 @@ index 353cb24d43..aef009bece 100644
      assert_eq!(
          telemetry.events.try_recv(),
          Err(mpsc::error::TryRecvError::Empty)
-@@ -1343,20 +1361,23 @@ async fn sse_overload_with_retry_after_is_terminal() -> Result<()> {
+@@ -1354,20 +1372,23 @@ async fn sse_overload_with_retry_after_is_terminal() -> Result<()> {
      Ok(())
  }
  
@@ -979,7 +979,7 @@ index 353cb24d43..aef009bece 100644
      )
      .await;
      let test = test_codex()
-@@ -1367,7 +1388,7 @@ async fn sse_overload_without_retry_after_is_terminal() -> Result<()> {
+@@ -1378,7 +1399,7 @@ async fn sse_overload_without_retry_after_is_terminal() -> Result<()> {
          .build_with_auto_env(&server)
          .await?;
  
@@ -988,7 +988,7 @@ index 353cb24d43..aef009bece 100644
  
      let mut error_events = 0;
      let mut stream_error_events = 0;
-@@ -1397,8 +1418,8 @@ async fn sse_overload_without_retry_after_is_terminal() -> Result<()> {
+@@ -1408,8 +1429,8 @@ async fn sse_overload_without_retry_after_is_terminal() -> Result<()> {
      }
  
      assert_eq!(error_events, 1);
@@ -999,7 +999,7 @@ index 353cb24d43..aef009bece 100644
      let request_count = server
          .received_requests()
          .await
-@@ -1406,7 +1427,26 @@ async fn sse_overload_without_retry_after_is_terminal() -> Result<()> {
+@@ -1417,7 +1438,26 @@ async fn sse_overload_without_retry_after_is_terminal() -> Result<()> {
          .into_iter()
          .filter(|request| request.url.path() == "/v1/responses")
          .count();
@@ -1027,7 +1027,7 @@ index 353cb24d43..aef009bece 100644
      assert_eq!(
          telemetry.events.try_recv(),
          Err(mpsc::error::TryRecvError::Empty)
-@@ -2035,9 +2075,7 @@ async fn websocket_rate_limit_without_retry_after_is_terminal() -> Result<()> {
+@@ -2094,9 +2134,7 @@ async fn websocket_reports_first_long_retry(
      Ok(())
  }
  
@@ -1038,7 +1038,7 @@ index 353cb24d43..aef009bece 100644
  #[test_case::test_case("server_is_overloaded", "policy_capacity_unavailable", CodexErrorInfo::PolicyCapacityUnavailable; "terminal_policy_failure_is_preserved")]
  #[tokio::test(flavor = "current_thread")]
  async fn websocket_overload_retries_only_while_it_has_retry_after(
-@@ -2158,26 +2196,35 @@ async fn websocket_overload_retries_only_while_it_has_retry_after(
+@@ -2217,26 +2255,35 @@ async fn websocket_overload_retries_only_while_it_has_retry_after(
      Ok(())
  }
  
@@ -1088,7 +1088,7 @@ index 353cb24d43..aef009bece 100644
      .await;
      let test = test_codex()
          .with_config(|config| {
-@@ -2194,7 +2241,7 @@ async fn websocket_overload_without_retry_after_is_terminal() -> Result<()> {
+@@ -2253,7 +2300,7 @@ async fn websocket_overload_without_retry_after_is_terminal() -> Result<()> {
          .wait_for_request(/*connection_index*/ 0, /*request_index*/ 0)
          .await;
      assert_eq!(warmup.body_json()["generate"].as_bool(), Some(false));
@@ -1097,7 +1097,7 @@ index 353cb24d43..aef009bece 100644
  
      let mut error_events = 0;
      let mut stream_error_events = 0;
-@@ -2219,24 +2266,135 @@ async fn websocket_overload_without_retry_after_is_terminal() -> Result<()> {
+@@ -2278,24 +2325,135 @@ async fn websocket_overload_without_retry_after_is_terminal() -> Result<()> {
                  fallback_warning_events += 1;
              }
              EventMsg::TurnComplete(event) => {
@@ -1343,10 +1343,10 @@ index 8aa1bca71b..de7684b8b2 100644
  
  
 diff --git a/codex-rs/tui/src/app/tests.rs b/codex-rs/tui/src/app/tests.rs
-index 245e8577fc..bccddb67d1 100644
+index 7143c8e36c..19267d58bb 100644
 --- a/codex-rs/tui/src/app/tests.rs
 +++ b/codex-rs/tui/src/app/tests.rs
-@@ -88,6 +88,8 @@ mod realtime_start;
+@@ -94,6 +94,8 @@ mod realtime_start;
  mod reasoning_resume_tests;
  #[path = "tests/recap_generation_tests.rs"]
  mod recap_generation;
@@ -1356,7 +1356,7 @@ index 245e8577fc..bccddb67d1 100644
  mod resume_shutdown_tests;
  mod safety_buffering;
 diff --git a/codex-rs/tui/src/app/tests/backend_banner_recovery_tests.rs b/codex-rs/tui/src/app/tests/backend_banner_recovery_tests.rs
-index 47f3f6898a..7359bb0a72 100644
+index f037f20be7..19fdc3b2c0 100644
 --- a/codex-rs/tui/src/app/tests/backend_banner_recovery_tests.rs
 +++ b/codex-rs/tui/src/app/tests/backend_banner_recovery_tests.rs
 @@ -119,7 +119,7 @@ async fn new_chat_without_a_chatgpt_account_rejects_stale_recovery() -> Result<(
@@ -1378,10 +1378,10 @@ index 47f3f6898a..7359bb0a72 100644
      }
      session.shutdown().await?;
 diff --git a/codex-rs/tui/src/app/tests/rate_limits.rs b/codex-rs/tui/src/app/tests/rate_limits.rs
-index 785de67fdb..4b13cf358a 100644
+index 1ca18b5ebd..62edf36bc5 100644
 --- a/codex-rs/tui/src/app/tests/rate_limits.rs
 +++ b/codex-rs/tui/src/app/tests/rate_limits.rs
-@@ -400,7 +400,7 @@ async fn stale_rate_limit_reads_preserve_newer_workspace_hard_stop_for_every_ori
+@@ -393,7 +393,7 @@ async fn stale_rate_limit_reads_preserve_newer_workspace_hard_stop_for_every_ori
  }
  
  #[tokio::test]
@@ -1390,7 +1390,7 @@ index 785de67fdb..4b13cf358a 100644
      let (mut app, _app_event_rx, _op_rx) = make_test_app_with_channels().await;
      set_chatgpt_auth(&mut app.chat_widget);
      let mut tui = crate::tui::test_support::make_test_tui()?;
-@@ -428,7 +428,7 @@ async fn stale_rate_limit_read_does_not_dismiss_visible_workspace_advisory() ->
+@@ -422,7 +422,7 @@ async fn stale_rate_limit_read_does_not_dismiss_visible_workspace_advisory() ->
          /*replay_kind*/ None,
      );
      assert!(
@@ -1399,7 +1399,7 @@ index 785de67fdb..4b13cf358a 100644
      );
  
      Box::pin(app.handle_event(
-@@ -448,7 +448,7 @@ async fn stale_rate_limit_read_does_not_dismiss_visible_workspace_advisory() ->
+@@ -442,7 +442,7 @@ async fn stale_rate_limit_read_does_not_dismiss_visible_workspace_advisory() ->
      .await?;
  
      assert!(
@@ -1602,10 +1602,10 @@ index 0000000000..319f36fe3a
 +    Ok(())
 +}
 diff --git a/codex-rs/tui/src/app/tests/safety_buffering.rs b/codex-rs/tui/src/app/tests/safety_buffering.rs
-index 4f68c1baea..c2df99cbc6 100644
+index cacaafcbec..4356a03b98 100644
 --- a/codex-rs/tui/src/app/tests/safety_buffering.rs
 +++ b/codex-rs/tui/src/app/tests/safety_buffering.rs
-@@ -671,7 +671,7 @@ stream_max_retries = 0
+@@ -828,7 +828,7 @@ stream_max_retries = 0
          None
      );
  
@@ -1614,7 +1614,7 @@ index 4f68c1baea..c2df99cbc6 100644
      assert!(
          std::iter::from_fn(|| app_event_rx.try_recv().ok())
              .all(|event| !matches!(event, AppEvent::CodexOp(AppCommand::UserTurn { .. })))
-@@ -1164,7 +1164,7 @@ goals = true
+@@ -1336,7 +1336,7 @@ goals = true
              thread_id: source_thread_id,
              turn_id: active_turn_id.clone(),
              model: FASTER_MODEL.to_string(),
@@ -1623,7 +1623,7 @@ index 4f68c1baea..c2df99cbc6 100644
              prompt: UserMessage::from(RETRY_PROMPT),
          },
      ))
-@@ -1240,35 +1240,12 @@ goals = true
+@@ -1412,35 +1412,12 @@ goals = true
              app.chat_widget
                  .can_retry_safety_buffered_turn(&first_retry_turn_id)
          );
@@ -1879,10 +1879,10 @@ index eb482d5356..f8bef20174 100644
 +  GPT-5.6-Sol default · /tmp/project
 +  ? for shortcuts
 diff --git a/codex-rs/tui/src/chatwidget/tests/app_server.rs b/codex-rs/tui/src/chatwidget/tests/app_server.rs
-index 87b55cd354..76bc1b2947 100644
+index 406d456b6a..2e9ed6f9ab 100644
 --- a/codex-rs/tui/src/chatwidget/tests/app_server.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/app_server.rs
-@@ -327,37 +327,21 @@ fn safety_buffering_notification(
+@@ -317,37 +317,21 @@ fn safety_buffering_notification(
      }
  }
  
@@ -1930,7 +1930,7 @@ index 87b55cd354..76bc1b2947 100644
      let mut preset = get_available_model(&chat, "gpt-5.5");
      preset.model = "faster-model".to_string();
      preset.display_name = "Faster Model".to_string();
-@@ -376,67 +360,17 @@ async fn safety_buffering_offers_one_retry_with_app_wording() {
+@@ -366,67 +350,17 @@ async fn safety_buffering_offers_one_retry_with_app_wording() {
  
      let popup = render_bottom_popup(&chat, /*width*/ 80);
      assert_chatwidget_snapshot!("safety_buffering_retry_prompt", popup);
@@ -2003,7 +2003,7 @@ index 87b55cd354..76bc1b2947 100644
          chat.handle_server_notification(
              ServerNotification::ModelSafetyBufferingUpdated(safety_buffering_notification(
                  thread_id,
-@@ -445,7 +379,7 @@ async fn safety_buffering_retry_confirmation_can_keep_waiting() {
+@@ -435,7 +369,7 @@ async fn safety_buffering_retry_confirmation_can_keep_waiting() {
              )),
              /*replay_kind*/ None,
          );
@@ -2012,7 +2012,7 @@ index 87b55cd354..76bc1b2947 100644
  
          chat.handle_key_event(KeyEvent::new(key, KeyModifiers::NONE));
  
-@@ -460,7 +394,7 @@ async fn safety_buffering_retry_confirmation_can_keep_waiting() {
+@@ -450,7 +384,7 @@ async fn safety_buffering_retry_confirmation_can_keep_waiting() {
  
  #[tokio::test]
  async fn safety_buffering_retry_confirmation_closes_when_turn_completes() {
@@ -2021,7 +2021,7 @@ index 87b55cd354..76bc1b2947 100644
      let (thread_id, turn_id, turn) = start_safety_buffering_test_turn(&mut chat, &mut op_rx);
      chat.handle_server_notification(
          ServerNotification::ModelSafetyBufferingUpdated(safety_buffering_notification(
-@@ -470,7 +404,7 @@ async fn safety_buffering_retry_confirmation_closes_when_turn_completes() {
+@@ -460,7 +394,7 @@ async fn safety_buffering_retry_confirmation_closes_when_turn_completes() {
          )),
          /*replay_kind*/ None,
      );
@@ -2030,7 +2030,17 @@ index 87b55cd354..76bc1b2947 100644
  
      handle_turn_completed(&mut chat, turn_id, /*duration_ms*/ None);
      // A queued request to open the confirmation must not reopen it after completion.
-@@ -507,8 +441,8 @@ async fn safety_buffering_does_not_offer_retry_in_side_conversation() {
+@@ -498,7 +432,8 @@ async fn safety_buffering_retry_does_not_enable_daybreak() {
+         );
+         let popup = render_bottom_popup(&chat, /*width*/ 80);
+         assert!(popup.contains(SAFETY_BUFFERING_HEADER_TEXT));
+-        assert_eq!(popup.contains("Retry with a faster model"), enabled);
++        assert_eq!(chat.can_retry_with_model("red-only"), enabled);
++        assert!(!popup.contains("Retry with a faster model"));
+     }
+ 
+     // A confirmation queued while On must not survive the switch back to Off.
+@@ -533,8 +468,8 @@ async fn safety_buffering_does_not_offer_retry_in_side_conversation() {
  
  #[tokio::test]
  async fn safety_buffering_retry_confirmation_closes_when_response_starts() {
@@ -2041,7 +2051,7 @@ index 87b55cd354..76bc1b2947 100644
      chat.handle_server_notification(
          ServerNotification::ModelSafetyBufferingUpdated(safety_buffering_notification(
              thread_id,
-@@ -518,7 +452,7 @@ async fn safety_buffering_retry_confirmation_closes_when_response_starts() {
+@@ -544,7 +479,7 @@ async fn safety_buffering_retry_confirmation_closes_when_response_starts() {
          /*replay_kind*/ None,
      );
      assert!(chat.can_retry_safety_buffered_turn(turn_id));
@@ -2050,7 +2060,7 @@ index 87b55cd354..76bc1b2947 100644
  
      chat.on_agent_message_delta("Visible response".to_string());
  
-@@ -590,8 +524,8 @@ async fn safety_buffering_without_retry_shows_short_app_message() {
+@@ -616,8 +551,8 @@ async fn safety_buffering_without_retry_shows_short_app_message() {
  
  #[tokio::test]
  async fn safety_buffering_ignores_hidden_stale_and_historical_updates() {
@@ -2061,7 +2071,7 @@ index 87b55cd354..76bc1b2947 100644
  
      let mut hidden = safety_buffering_notification(thread_id, turn_id, Some("faster-model"));
      hidden.show_buffering_ui = false;
-@@ -623,7 +557,7 @@ async fn safety_buffering_ignores_hidden_stale_and_historical_updates() {
+@@ -649,7 +584,7 @@ async fn safety_buffering_ignores_hidden_stale_and_historical_updates() {
          /*replay_kind*/ None,
      );
      assert!(render_bottom_popup(&chat, /*width*/ 80).contains(SAFETY_BUFFERING_HEADER_TEXT));
@@ -2120,10 +2130,10 @@ index 5c19ac52cb..ca2cc8554b 100644
  
  #[tokio::test]
 diff --git a/codex-rs/tui/src/chatwidget/tests/plan_mode.rs b/codex-rs/tui/src/chatwidget/tests/plan_mode.rs
-index 5391efe667..71637c3e17 100644
+index 570c24acc0..453924608a 100644
 --- a/codex-rs/tui/src/chatwidget/tests/plan_mode.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/plan_mode.rs
-@@ -1075,7 +1075,7 @@ async fn plan_implementation_popup_shows_after_new_plan_follows_steer() {
+@@ -1073,7 +1073,7 @@ async fn plan_implementation_popup_shows_after_new_plan_follows_steer() {
  }
  
  #[tokio::test]
@@ -2132,7 +2142,7 @@ index 5391efe667..71637c3e17 100644
      let (mut chat, _rx, _op_rx) = make_chatwidget_manual(Some("gpt-5")).await;
      chat.has_chatgpt_account = true;
      chat.set_feature_enabled(Feature::CollaborationModes, /*enabled*/ true);
-@@ -1098,8 +1098,8 @@ async fn plan_implementation_popup_skips_when_rate_limit_prompt_pending() {
+@@ -1096,8 +1096,8 @@ async fn plan_implementation_popup_skips_when_rate_limit_prompt_pending() {
  
      let popup = render_bottom_popup(&chat, /*width*/ 80);
      assert!(
@@ -2144,10 +2154,10 @@ index 5391efe667..71637c3e17 100644
      assert!(
          !popup.contains(PLAN_IMPLEMENTATION_TITLE),
 diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
-index 19d1e02651..76a0dd90dc 100644
+index 1011692ce6..111f380508 100644
 --- a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
-@@ -1609,7 +1609,7 @@ async fn rate_limit_switch_prompt_clears_pending_when_workspace_credits_become_u
+@@ -1703,7 +1703,7 @@ async fn rate_limit_switch_prompt_clears_pending_when_workspace_credits_become_u
  }
  
  #[tokio::test]
@@ -2156,7 +2166,7 @@ index 19d1e02651..76a0dd90dc 100644
      let (mut chat, _, _) = make_chatwidget_manual(Some("gpt-5")).await;
      chat.has_chatgpt_account = true;
  
-@@ -1621,43 +1621,40 @@ async fn rate_limit_switch_prompt_clears_when_account_usage_recovers() {
+@@ -1715,43 +1715,40 @@ async fn rate_limit_switch_prompt_clears_when_account_usage_recovers() {
      chat.start_usage_notice_read(/*request_id*/ 1);
      chat.on_rolling_rate_limit_snapshot(snapshot(/*percent*/ 95.0));
      chat.maybe_show_pending_rate_limit_prompt();
@@ -2211,7 +2221,7 @@ index 19d1e02651..76a0dd90dc 100644
      let (mut chat, _, _) = make_chatwidget_manual(Some("gpt-5")).await;
      chat.has_chatgpt_account = true;
  
-@@ -1667,7 +1664,7 @@ async fn rate_limit_switch_prompt_dismisses_shown_when_workspace_credits_become_
+@@ -1761,7 +1758,7 @@ async fn rate_limit_switch_prompt_dismisses_shown_when_workspace_credits_become_
          chat.rate_limit_switch_prompt,
          RateLimitSwitchPromptState::Shown
      ));
@@ -2220,7 +2230,7 @@ index 19d1e02651..76a0dd90dc 100644
  
      let mut funded_snapshot = snapshot(/*percent*/ 95.0);
      funded_snapshot.credits = Some(CreditsSnapshot {
-@@ -2048,7 +2045,7 @@ async fn rate_limit_switch_prompt_shows_once_per_session() {
+@@ -2142,7 +2139,7 @@ async fn rate_limit_switch_prompt_shows_once_per_session() {
  }
  
  #[tokio::test]
@@ -2229,7 +2239,7 @@ index 19d1e02651..76a0dd90dc 100644
      let (mut chat, _, _) = make_chatwidget_manual(Some("gpt-5")).await;
      set_chatgpt_auth(&mut chat);
      let mut limits = snapshot(/*percent*/ 95.0);
-@@ -2064,7 +2061,7 @@ async fn account_update_clears_derived_usage_limit_state_and_prompt() {
+@@ -2158,7 +2155,7 @@ async fn account_update_clears_derived_usage_limit_state_and_prompt() {
          chat.rate_limit_switch_prompt,
          RateLimitSwitchPromptState::Shown
      ));
@@ -2238,7 +2248,7 @@ index 19d1e02651..76a0dd90dc 100644
  
      chat.update_account_state(
          /*status_account_display*/ None, /*plan_type*/ None,
-@@ -2118,8 +2115,8 @@ async fn rate_limit_switch_prompt_defers_until_task_complete() {
+@@ -2212,8 +2209,8 @@ async fn rate_limit_switch_prompt_defers_until_task_complete() {
  }
  
  #[tokio::test]
@@ -2249,7 +2259,7 @@ index 19d1e02651..76a0dd90dc 100644
      chat.has_chatgpt_account = true;
  
      chat.on_rate_limit_snapshot(Some(snapshot(/*percent*/ 92.0)));
-@@ -2127,6 +2124,19 @@ async fn rate_limit_switch_prompt_popup_snapshot() {
+@@ -2221,6 +2218,19 @@ async fn rate_limit_switch_prompt_popup_snapshot() {
  
      let popup = render_bottom_popup(&chat, /*width*/ 80);
      assert_chatwidget_snapshot!("rate_limit_switch_prompt_popup", popup);
@@ -2331,10 +2341,10 @@ index fb15a05775..d3e2878b6e 100644
  │ https://chatgpt.com/codex/install.ps1 | iex' to update.                                                    │
  │                                                                                                            │
 diff --git a/codex-rs/tui/src/multi_agents.rs b/codex-rs/tui/src/multi_agents.rs
-index 44256a8a76..5d6a91f738 100644
+index 931e24c1f8..f41a4e103b 100644
 --- a/codex-rs/tui/src/multi_agents.rs
 +++ b/codex-rs/tui/src/multi_agents.rs
-@@ -872,9 +872,8 @@ mod tests {
+@@ -910,9 +910,8 @@ mod tests {
          assert_snapshot!("collab_agent_transcript", snapshot);
      }
  
@@ -2345,7 +2355,7 @@ index 44256a8a76..5d6a91f738 100644
          assert!(previous_agent_shortcut_matches(
              KeyEvent::new(KeyCode::Left, KeyModifiers::ALT),
              /*allow_word_motion_fallback*/ false,
-@@ -901,27 +900,6 @@ mod tests {
+@@ -939,27 +938,6 @@ mod tests {
          ));
      }
  
@@ -2419,318 +2429,296 @@ index b547642270..925205045b 100644
  
  › 1. Update now (runs `npm install -g @openai/codex`)                           
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_server_auth_not_required.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_server_auth_not_required.snap
-index 976a9af87e..294a179103 100644
+index c19e1d65f5..7ca978203e 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_server_auth_not_required.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_server_auth_not_required.snap
-@@ -4,7 +4,7 @@ expression: rendered
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: rendered
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Model:           gpt-5.6-sol (reasoning none, summaries auto)
    Model provider:  server-ollama
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_server_auth_required.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_server_auth_required.snap
-index 53ec62c60e..7a8f55378d 100644
+index 5f2ae9ef3c..5c3119d713 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_server_auth_required.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_server_auth_required.snap
-@@ -4,7 +4,7 @@ expression: rendered
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: rendered
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cached_limits_hide_credits_without_flag.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cached_limits_hide_credits_without_flag.snap
-index 0f7605b353..dc55849e9c 100644
+index e9c8082a19..4a676bc77b 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cached_limits_hide_credits_without_flag.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cached_limits_hide_credits_without_flag.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_credits_and_limits.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_credits_and_limits.snap
-index 6783811c53..59737f587f 100644
+index 75bb54e343..a2be15bd83 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_credits_and_limits.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_credits_and_limits.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_enterprise_monthly_credit_limit.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_enterprise_monthly_credit_limit.snap
-index 92686ae341..83a0e07eb6 100644
+index ca64854f08..81b3e3a803 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_enterprise_monthly_credit_limit.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_enterprise_monthly_credit_limit.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_forked_from.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_forked_from.snap
-index 9e2dde9901..05e66ec1bc 100644
+index 4392d3d509..a080b635d2 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_forked_from.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_forked_from.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_monthly_limit.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_monthly_limit.snap
-index bdf79abd5e..5a431b3c5b 100644
+index 6bec06a285..38cfb4f346 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_monthly_limit.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_monthly_limit.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_reasoning_details.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_reasoning_details.snap
-index db8ba4caef..384564dcba 100644
+index bac7856e4b..00e63965c8 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_reasoning_details.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_includes_reasoning_details.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_local_background_server.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_local_background_server.snap
-index cb0e482bef..295261fd50 100644
+index 5d124a64a3..f6ccac8f3c 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_local_background_server.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_local_background_server.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_remote_server.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_remote_server.snap
-index 28709ac99f..17cfeef540 100644
+index d433e6ce94..2ddf80353a 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_remote_server.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_remote_server.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_active_user_defined_profile.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_active_user_defined_profile.snap
-index a30a7de864..870c367acf 100644
+index 5458c2b88a..6d4d16c214 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_active_user_defined_profile.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_active_user_defined_profile.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_auto_review_permissions.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_auto_review_permissions.snap
-index a5c7c21c01..7bcd86baf6 100644
+index e46e0003a4..bd7952a89d 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_auto_review_permissions.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_auto_review_permissions.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_chatgpt_plan_without_email.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_chatgpt_plan_without_email.snap
-index df0b8002fc..6990b50e92 100644
+index d1a18af5e9..63a4146fc2 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_chatgpt_plan_without_email.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_chatgpt_plan_without_email.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_missing_limits_message.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_missing_limits_message.snap
-index 8899e4ee37..7fe1aee80d 100644
+index 6273cb3aa5..af425f7b7a 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_missing_limits_message.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_missing_limits_message.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_refreshing_limits_notice.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_refreshing_limits_notice.snap
-index af4953d845..e29a3e0de9 100644
+index 8ba83b932d..199fb97de0 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_refreshing_limits_notice.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_refreshing_limits_notice.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_stale_limits_message.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_stale_limits_message.snap
-index 2ec2677aac..354b0829cc 100644
+index eeda71edc4..9738c6b31b 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_stale_limits_message.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_stale_limits_message.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_unavailable_limits_message.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_unavailable_limits_message.snap
-index d83ee6f2d0..2c098bc5bc 100644
+index 7a91295ca2..2c89f57d1e 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_unavailable_limits_message.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_shows_unavailable_limits_message.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_truncates_halfwidth_kana_in_narrow_terminal.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_truncates_halfwidth_kana_in_narrow_terminal.snap
-index 593ffd201e..af5db00b31 100644
+index 404e61cf78..48b26da2f4 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_truncates_halfwidth_kana_in_narrow_terminal.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_truncates_halfwidth_kana_in_narrow_terminal.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage
    for up-to-date
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_truncates_in_narrow_terminal.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_truncates_in_narrow_terminal.snap
-index be5c100eec..c7735c2a02 100644
+index c57faf1f93..d50055f78c 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_truncates_in_narrow_terminal.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_truncates_in_narrow_terminal.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_uses_default_reasoning_when_config_empty.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_uses_default_reasoning_when_config_empty.snap
-index b6cd3744fb..5b6c4dc057 100644
+index ab8dfc127a..782f9decde 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_uses_default_reasoning_when_config_empty.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_uses_default_reasoning_when_config_empty.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_uses_generic_limit_labels_for_unsupported_windows.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_uses_generic_limit_labels_for_unsupported_windows.snap
-index 1ba1146d2c..b07357d458 100644
+index 049fde6d77..ecf4bc5495 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_uses_generic_limit_labels_for_unsupported_windows.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_uses_generic_limit_labels_for_unsupported_windows.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_wraps_enterprise_monthly_credit_details_in_narrow_terminal.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_wraps_enterprise_monthly_credit_details_in_narrow_terminal.snap
-index 29cf7973ff..9e7577766a 100644
+index 9af6069494..2207877757 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_wraps_enterprise_monthly_credit_details_in_narrow_terminal.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_wraps_enterprise_monthly_credit_details_in_narrow_terminal.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for
    up-to-date
-diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__transcript_overlay_status_rate_limit_refresh.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__transcript_overlay_status_rate_limit_refresh.snap
-index 0a9eba9900..0a3d1d68b8 100644
---- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__transcript_overlay_status_rate_limit_refresh.snap
-+++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__transcript_overlay_status_rate_limit_refresh.snap
-@@ -6,7 +6,7 @@ before:
- / T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
- /status
- 
--  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.173.0-k.246e5bae)
- 
-   Visit https://chatgpt.com/settings/usage for up-to-date
-   information on rate limits and credits
-@@ -38,7 +38,7 @@ after:
- / T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
- /status
- 
--  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.173.0-k.246e5bae)
- 
-   Visit https://chatgpt.com/settings/usage for up-to-date
-   information on rate limits and credits
 diff --git a/codex-rs/tui/src/chatwidget/tests/slash_commands.rs b/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
-index b52b79603c..e846415d32 100644
+index 87336d1d52..7c39a98667 100644
 --- a/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/slash_commands.rs
-@@ -2345,14 +2345,7 @@ async fn assert_daybreak_catalog_and_account_gates(provider_id: &str) {
+@@ -2305,14 +2305,7 @@ async fn assert_daybreak_catalog_and_account_gates(provider_id: &str) {
          .set_composer_text(String::new(), Vec::new(), Vec::new());
      chat.bottom_pane
          .set_composer_text("/daybreak".to_string(), Vec::new(), Vec::new());
@@ -2763,10 +2751,10 @@ index dd175843d2..469cb4de83 100644
                                                                                                                         │
    /init - create an AGENTS.md file with instructions for Codex                                                         │
 diff --git a/codex-rs/tui/src/app/tests/new_session_tests.rs b/codex-rs/tui/src/app/tests/new_session_tests.rs
-index 7bb697ead5..309c9a7005 100644
+index 8a8679b656..50633cfb8f 100644
 --- a/codex-rs/tui/src/app/tests/new_session_tests.rs
 +++ b/codex-rs/tui/src/app/tests/new_session_tests.rs
-@@ -397,7 +397,7 @@ async fn cloud_fresh_session_refreshes_account_without_project_config() -> Resul
+@@ -398,7 +398,7 @@ async fn cloud_fresh_session_refreshes_account_without_project_config() -> Resul
              .join("\n");
          insta::allow_duplicates! {
              insta::assert_snapshot!(normalize_snapshot_paths(history).trim(), @"
@@ -2776,41 +2764,158 @@ index 7bb697ead5..309c9a7005 100644
              ");
          }
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cloud_server.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cloud_server.snap
-index bfa0569036..be3e2184b7 100644
+index 19a8abf40b..ae7d011cca 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cloud_server.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cloud_server.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cloud_server_with_version.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cloud_server_with_version.snap
-index 9c026d9d9a..fa899203dd 100644
+index 29a1b46080..06cfa365e0 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cloud_server_with_version.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_cloud_server_with_version.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
 diff --git a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_remote_server_without_version.snap b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_remote_server_without_version.snap
-index d1c429a65d..4149b94726 100644
+index d562f7518a..f14c0596fc 100644
 --- a/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_remote_server_without_version.snap
 +++ b/codex-rs/tui/src/status/snapshots/codex_tui__status__tests__status_snapshot_remote_server_without_version.snap
-@@ -4,7 +4,7 @@ expression: sanitized
+@@ -2,7 +2,7 @@
+ source: tui/src/status/tests.rs
+ expression: sanitized
  ---
- /status
- 
 -  >_ OpenAI Codex (v0.0.0)
 +  >_ OpenAI Codex (v0.173.0-k.246e5bae)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
+diff --git a/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_configuration.snap b/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_configuration.snap
+index 84dc91e35a..f5d033074d 100644
+--- a/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_configuration.snap
++++ b/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_configuration.snap
+@@ -2,7 +2,7 @@
+ source: tui/src/chatwidget/tests/status_command_tests.rs
+ expression: "render(&chat, 80)"
+ ---
+-  >_ Session status                                                     vVERSION
++  >_ Session status                                        vVERSION
+ 
+    Overview   Configuration   Session
+ 
+diff --git a/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_overview.snap b/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_overview.snap
+index e3577ae49a..033446f0a7 100644
+--- a/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_overview.snap
++++ b/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_overview.snap
+@@ -3,7 +3,7 @@ source: tui/src/chatwidget/tests/status_command_tests.rs
+ expression: "format!(\"Open\\n{open}\\n\\nFirst j or ↓\\n{first}\\n\\nFirst k or ↑\\n{last}\")"
+ ---
+ Open
+-  >_ Session status                                                     vVERSION
++  >_ Session status                                        vVERSION
+ 
+    Overview   Configuration   Session
+ 
+@@ -16,7 +16,7 @@ Open
+   ←/→ tabs · ↑/↓/j/k select · c copy all · u usage settings · esc close
+ 
+ First j or ↓
+-  >_ Session status                                                     vVERSION
++  >_ Session status                                        vVERSION
+ 
+    Overview   Configuration   Session
+ 
+@@ -29,7 +29,7 @@ First j or ↓
+   ←/→ tabs · ↑/↓/j/k select · enter copy · c copy all · u usage · esc close
+ 
+ First k or ↑
+-  >_ Session status                                                     vVERSION
++  >_ Session status                                        vVERSION
+ 
+    Overview   Configuration   Session
+ 
+diff --git a/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_scrolled_narrow.snap b/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_scrolled_narrow.snap
+index 33b2a2f602..71ef720402 100644
+--- a/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_scrolled_narrow.snap
++++ b/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_scrolled_narrow.snap
+@@ -3,7 +3,7 @@ source: tui/src/chatwidget/tests/status_command_tests.rs
+ expression: "format!(\"Overview\\n{overview}\\n\\nSession\\n{tall}\\n\\nShort, top\\n{top}\\n\\nPage down\\n{middle}\\n\\nEnd\\n{bottom}\").replace(crate::version::CODEX_CLI_VERSION,\n\"VERSION\")"
+ ---
+ Overview
+-  >_ Session status     vVERSION
++  >_ Session status
+ 
+    Overview   Configuration  ›
+ 
+@@ -21,7 +21,7 @@ Overview
+   ←→ ↑/↓/j/k c all u usage esc
+ 
+ Session
+-  >_ Session status     vVERSION
++  >_ Session status
+ 
+   ‹  Configuration   Session
+ 
+@@ -39,7 +39,7 @@ Session
+   ←→ ↑/↓/j/k c all u usage esc
+ 
+ Short, top
+-  >_ Session status     vVERSION
++  >_ Session status
+ 
+   ‹  Configuration   Session
+ › Thread name:  Investigate
+@@ -49,7 +49,7 @@ Short, top
+   ←→ ↑/↓/j/k enter c all u esc
+ 
+ Page down
+-  >_ Session status     vVERSION
++  >_ Session status
+ 
+   ‹  Configuration   Session
+ ›             reconnects and  ↑
+@@ -59,7 +59,7 @@ Page down
+   ←→ ↑/↓/j/k enter c all u esc
+ 
+ End
+-  >_ Session status     vVERSION
++  >_ Session status
+ 
+   ‹  Configuration   Session
+               pending work    ↑
+diff --git a/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_session.snap b/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_session.snap
+index 686d538fdc..b7714b70dc 100644
+--- a/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_session.snap
++++ b/codex-rs/tui/src/chatwidget/snapshots/codex_tui__chatwidget__tests__status_modal_session.snap
+@@ -2,7 +2,7 @@
+ source: tui/src/chatwidget/tests/status_command_tests.rs
+ expression: session
+ ---
+-  >_ Session status                                                     vVERSION
++  >_ Session status                                        vVERSION
+ 
+    Overview   Configuration   Session
+ 
+diff --git a/codex-rs/tui/tests/suite/snapshots/all__suite__focus_palette__sixel_geometry__late_sixel_geometry.snap b/codex-rs/tui/tests/suite/snapshots/all__suite__focus_palette__sixel_geometry__late_sixel_geometry.snap
+index 81757d4393..43bca44458 100644
+--- a/codex-rs/tui/tests/suite/snapshots/all__suite__focus_palette__sixel_geometry__late_sixel_geometry.snap
++++ b/codex-rs/tui/tests/suite/snapshots/all__suite__focus_palette__sixel_geometry__late_sixel_geometry.snap
+@@ -3,5 +3,5 @@ source: tui/tests/suite/sixel_geometry_tests.rs
+ assertion_line: 74
+ expression: "terminal.screen_contents().lines().filter(|line|\nline.contains(\"palette-draft\") ||\nline.contains(\"PNG ·\")).map(str::trim_end).collect::<Vec<_>>().join(\"\\n\")"
+ ---
+-  >_ OpenAI Codex (v0.0.0)                                                     │ PNG · 32 × 24
++  >_ OpenAI Codex (v0.173.0-k.246e5bae)                                        │ PNG · 32 × 24
+ › palette-draft                                                                │

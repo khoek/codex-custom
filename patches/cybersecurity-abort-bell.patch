@@ -1,8 +1,8 @@
 diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event_dispatch.rs
-index 4e65d55925..13b5ba3f46 100644
+index ef87ef7084..fd3b5ecd28 100644
 --- a/codex-rs/tui/src/app/event_dispatch.rs
 +++ b/codex-rs/tui/src/app/event_dispatch.rs
-@@ -694,6 +694,9 @@ impl App {
+@@ -727,6 +727,9 @@ impl App {
              AppEvent::RawOutputModeChanged { enabled } => {
                  self.apply_raw_output_mode(tui, enabled, /*notify*/ false);
              }
@@ -13,10 +13,10 @@ index 4e65d55925..13b5ba3f46 100644
                  crate::boxed_future!(self.implement_plan_in_fresh_session(tui, app_server, plan)).await?;
              }
 diff --git a/codex-rs/tui/src/app_event.rs b/codex-rs/tui/src/app_event.rs
-index 81db59d536..e0ed9e2557 100644
+index 7996107d63..f76474d643 100644
 --- a/codex-rs/tui/src/app_event.rs
 +++ b/codex-rs/tui/src/app_event.rs
-@@ -851,6 +851,9 @@ pub(crate) enum AppEvent {
+@@ -894,6 +894,9 @@ pub(crate) enum AppEvent {
          enabled: bool,
      },
  
@@ -27,10 +27,10 @@ index 81db59d536..e0ed9e2557 100644
      ImplementPlanInFreshSession {
          plan: String,
 diff --git a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
-index 76a0dd90dc..6d8e072825 100644
+index 111f380508..c1d16910f5 100644
 --- a/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
 +++ b/codex-rs/tui/src/chatwidget/tests/status_and_layout.rs
-@@ -130,7 +130,17 @@ async fn app_server_cyber_policy_error_renders_dedicated_notice() {
+@@ -131,7 +131,17 @@ async fn app_server_cyber_policy_error_renders_dedicated_notice() {
          Some(CodexErrorInfo::CyberPolicy),
      );
  
@@ -50,10 +50,10 @@ index 76a0dd90dc..6d8e072825 100644
      let rendered = lines_to_single_string(&cells[0]);
      assert!(rendered.contains("This content can’t be shown"));
 diff --git a/codex-rs/tui/src/chatwidget/turn_runtime.rs b/codex-rs/tui/src/chatwidget/turn_runtime.rs
-index f9486a72e4..e6edcf1156 100644
+index 559e30013c..eb66720f02 100644
 --- a/codex-rs/tui/src/chatwidget/turn_runtime.rs
 +++ b/codex-rs/tui/src/chatwidget/turn_runtime.rs
-@@ -438,6 +438,7 @@ impl ChatWidget {
+@@ -454,6 +454,7 @@ impl ChatWidget {
      }
  
      pub(super) fn on_cyber_policy_error(&mut self) {
@@ -77,10 +77,10 @@ index 577d328ad6..3aa650da66 100644
  mod tests {
      use super::detect_backend;
 diff --git a/codex-rs/tui/src/tui.rs b/codex-rs/tui/src/tui.rs
-index ab0d1a1d52..cb88648c17 100644
+index 2a5caf2f48..e40bee0575 100644
 --- a/codex-rs/tui/src/tui.rs
 +++ b/codex-rs/tui/src/tui.rs
-@@ -1180,6 +1180,13 @@ impl Tui {
+@@ -1263,6 +1263,13 @@ impl Tui {
          }
      }
  

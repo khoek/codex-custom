@@ -1,8 +1,8 @@
 diff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml
-index 7820314824..42a87f878f 100644
+index 33db96c9ee..9a4e10f7a7 100644
 --- a/codex-rs/Cargo.toml
 +++ b/codex-rs/Cargo.toml
-@@ -180,7 +180,7 @@ members = [
+@@ -179,7 +179,7 @@ members = [
  resolver = "2"
  
  [workspace.package]
@@ -38,10 +38,10 @@ index 996f43b992..1aeab33e17 100644
  Configuration
    [ok] config       loaded
 diff --git a/codex-rs/core/src/client.rs b/codex-rs/core/src/client.rs
-index 2beee06446..6d45bba01a 100644
+index dc869456d7..b61670fd93 100644
 --- a/codex-rs/core/src/client.rs
 +++ b/codex-rs/core/src/client.rs
-@@ -1303,11 +1303,9 @@ impl ModelClient {
+@@ -1307,11 +1307,9 @@ impl ModelClient {
              prefix.push(instructions);
          }
          input.splice(0..0, prefix);
@@ -57,10 +57,10 @@ index 2beee06446..6d45bba01a 100644
          if !is_openai {
              for item in &mut input {
 diff --git a/codex-rs/core/src/compact.rs b/codex-rs/core/src/compact.rs
-index 4559e7d18c..2ab79a6e83 100644
+index 4ccff8f58e..4e40c954b9 100644
 --- a/codex-rs/core/src/compact.rs
 +++ b/codex-rs/core/src/compact.rs
-@@ -304,6 +304,7 @@ async fn run_compact_task_inner_impl(
+@@ -305,6 +305,7 @@ async fn run_compact_task_inner_impl(
  
      let max_retries = turn_context.provider.info().stream_max_retries();
      let mut retries = 0;
@@ -68,7 +68,7 @@ index 4559e7d18c..2ab79a6e83 100644
      // Reuse one client session so turn-scoped state (sticky routing and websocket incremental
      // request tracking) survives retries within this compact turn.
      let mut client_session = sess.services.model_client.new_session();
-@@ -369,6 +370,16 @@ async fn run_compact_task_inner_impl(
+@@ -370,6 +371,16 @@ async fn run_compact_task_inner_impl(
                  sess.set_total_tokens_full(turn_context.as_ref()).await;
                  return Err(e);
              }
@@ -86,7 +86,7 @@ index 4559e7d18c..2ab79a6e83 100644
                  retries += 1;
                  let Some(delay) = e.retry_delay(retries) else {
 diff --git a/codex-rs/core/src/responses_retry.rs b/codex-rs/core/src/responses_retry.rs
-index a0919ac407..62919cc918 100644
+index 28868ce026..4bd3d3ea2c 100644
 --- a/codex-rs/core/src/responses_retry.rs
 +++ b/codex-rs/core/src/responses_retry.rs
 @@ -1,6 +1,6 @@
@@ -97,7 +97,7 @@ index a0919ac407..62919cc918 100644
  
  use std::time::Duration;
  
-@@ -45,6 +45,7 @@ pub(crate) fn is_terminal_sampling_outcome(error: &CodexErr) -> bool {
+@@ -48,6 +48,7 @@ pub(crate) fn is_terminal_sampling_outcome(error: &CodexErr) -> bool {
  
  pub(crate) struct ResponsesStreamRetryState {
      retries: u64,
@@ -105,7 +105,7 @@ index a0919ac407..62919cc918 100644
      connection_retries: u64,
      connection_retry_delay: Duration,
  }
-@@ -53,6 +54,7 @@ impl Default for ResponsesStreamRetryState {
+@@ -56,6 +57,7 @@ impl Default for ResponsesStreamRetryState {
      fn default() -> Self {
          Self {
              retries: 0,
@@ -113,7 +113,7 @@ index a0919ac407..62919cc918 100644
              connection_retries: 0,
              connection_retry_delay: INITIAL_CONNECTION_RETRY_DELAY,
          }
-@@ -99,6 +101,17 @@ pub(crate) async fn handle_response_stream_error(
+@@ -102,6 +104,17 @@ pub(crate) async fn handle_response_stream_error(
          ResponsesStreamRequest::Sampling => RetryOperation::Sampling,
          ResponsesStreamRequest::RemoteCompactionV2 => RetryOperation::RemoteCompactionV2,
      };
@@ -131,8 +131,8 @@ index a0919ac407..62919cc918 100644
      let retry_count = retry_state.retries.saturating_add(1);
      let Some(delay) = err.retry_delay(retry_count) else {
          return Err(err);
-@@ -194,6 +207,37 @@ pub(crate) async fn handle_response_stream_error(
-     Err(err)
+@@ -218,6 +231,37 @@ fn should_report_first_websocket_retry(
+         }
  }
  
 +/// Callers own cancellation of this wait along with the inference request.
@@ -170,10 +170,10 @@ index a0919ac407..62919cc918 100644
      request: ResponsesStreamRequest,
      turn_context: &TurnContext,
 diff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs
-index 1c3f7c91b9..64de167f76 100644
+index 16d22bdd83..47f7303e57 100644
 --- a/codex-rs/core/src/session/mod.rs
 +++ b/codex-rs/core/src/session/mod.rs
-@@ -6387,14 +6387,19 @@ impl Session {
+@@ -6536,14 +6536,19 @@ impl Session {
          message: impl Into<String>,
          codex_error: CodexErr,
      ) {
@@ -198,10 +198,10 @@ index 1c3f7c91b9..64de167f76 100644
          self.send_event(turn_context, event).await;
      }
 diff --git a/codex-rs/protocol/src/error.rs b/codex-rs/protocol/src/error.rs
-index 0cfca0cb50..84d4287bba 100644
+index 8488d8be87..61569ed11a 100644
 --- a/codex-rs/protocol/src/error.rs
 +++ b/codex-rs/protocol/src/error.rs
-@@ -92,6 +92,7 @@ pub struct CodexErr {
+@@ -103,6 +103,7 @@ pub struct CodexErr {
  enum RetryPolicy {
      Never,
      ServerDirected,
@@ -209,7 +209,7 @@ index 0cfca0cb50..84d4287bba 100644
      Backoff,
      FallBackToHttp,
  }
-@@ -482,6 +483,10 @@ impl CodexErr {
+@@ -504,6 +505,10 @@ impl CodexErr {
          match self.retry_policy() {
              RetryPolicy::Never => None,
              RetryPolicy::ServerDirected => self.server_retry_delay(),
@@ -220,7 +220,7 @@ index 0cfca0cb50..84d4287bba 100644
              RetryPolicy::Backoff | RetryPolicy::FallBackToHttp => Some(
                  self.server_retry_delay()
                      .unwrap_or_else(|| backoff(retry_count)),
-@@ -507,7 +512,6 @@ impl CodexErr {
+@@ -529,7 +534,6 @@ impl CodexErr {
              | CodexErrorDetails::Fatal(_)
              | CodexErrorDetails::UsageAccountingFailed(_)
              | CodexErrorDetails::UsageNotIncluded
@@ -228,7 +228,7 @@ index 0cfca0cb50..84d4287bba 100644
              | CodexErrorDetails::APISpendLimitExceeded(_)
              | CodexErrorDetails::InvalidImageRequest()
              | CodexErrorDetails::InvalidRequest(_)
-@@ -535,13 +539,15 @@ impl CodexErr {
+@@ -557,13 +561,15 @@ impl CodexErr {
              | CodexErrorDetails::WorkspaceAccessDenied(_)
              | CodexErrorDetails::AccessProgramNotEnabled(_)
              | CodexErrorDetails::MisalignmentPolicyViolation { .. } => RetryPolicy::Never,
@@ -248,13 +248,13 @@ index 0cfca0cb50..84d4287bba 100644
              | CodexErrorDetails::RequestTimeout
              | CodexErrorDetails::UnexpectedStatus(_)
 diff --git a/codex-rs/tui/src/app/background_requests.rs b/codex-rs/tui/src/app/background_requests.rs
-index 18e626e571..d310c202ea 100644
+index 9dc03492c9..354905450f 100644
 --- a/codex-rs/tui/src/app/background_requests.rs
 +++ b/codex-rs/tui/src/app/background_requests.rs
-@@ -866,27 +866,45 @@ pub(super) async fn fetch_account_rate_limits(
-         .request_typed(ClientRequest::GetAccountRateLimits {
+@@ -853,27 +853,45 @@ pub(super) async fn fetch_account_rate_limits(
              request_id: request_id.clone(),
              params: Some(GetAccountRateLimitsParams {
+                 thread_id: None,
 -                supports_luna_reserve: true,
 +                supports_luna_reserve: false,
                  exclude_reset_credit_details: origin == RateLimitRefreshOrigin::Periodic,
@@ -303,10 +303,10 @@ index 18e626e571..d310c202ea 100644
  
  pub(super) async fn fetch_thread_usage(
 diff --git a/codex-rs/tui/src/app/input.rs b/codex-rs/tui/src/app/input.rs
-index f52c35b12c..27608b1d0d 100644
+index e8c7c532db..62f4b8b2df 100644
 --- a/codex-rs/tui/src/app/input.rs
 +++ b/codex-rs/tui/src/app/input.rs
-@@ -642,12 +642,11 @@ impl App {
+@@ -670,12 +670,11 @@ impl App {
                  return;
              }
          }
@@ -325,10 +325,10 @@ index f52c35b12c..27608b1d0d 100644
              && self.chat_widget.no_modal_or_popup_active()
              // Alt+Left/Right are also natural word-motion keys in the composer. Keep agent
 diff --git a/codex-rs/tui/src/chatwidget/rate_limits.rs b/codex-rs/tui/src/chatwidget/rate_limits.rs
-index 3b431f95f3..1298cfefe7 100644
+index ccddb673d2..a289442a69 100644
 --- a/codex-rs/tui/src/chatwidget/rate_limits.rs
 +++ b/codex-rs/tui/src/chatwidget/rate_limits.rs
-@@ -645,6 +645,13 @@ impl ChatWidget {
+@@ -685,6 +685,13 @@ impl ChatWidget {
              items,
              ..SelectionViewParams::picker()
          });
@@ -343,10 +343,10 @@ index 3b431f95f3..1298cfefe7 100644
  
      pub(super) fn open_workspace_owner_nudge_prompt(
 diff --git a/codex-rs/tui/src/chatwidget/safety_buffering.rs b/codex-rs/tui/src/chatwidget/safety_buffering.rs
-index 4b7d512f49..86e90e40d4 100644
+index af1587ac59..14871d8f11 100644
 --- a/codex-rs/tui/src/chatwidget/safety_buffering.rs
 +++ b/codex-rs/tui/src/chatwidget/safety_buffering.rs
-@@ -235,6 +235,9 @@ impl ChatWidget {
+@@ -247,6 +247,9 @@ impl ChatWidget {
              items,
              ..SelectionViewParams::picker()
          });
@@ -357,7 +357,7 @@ index 4b7d512f49..86e90e40d4 100644
  
      pub(crate) fn confirm_safety_buffered_retry(
 diff --git a/codex-rs/tui/src/multi_agents.rs b/codex-rs/tui/src/multi_agents.rs
-index aec5da6e76..44256a8a76 100644
+index 3ae73e27df..931e24c1f8 100644
 --- a/codex-rs/tui/src/multi_agents.rs
 +++ b/codex-rs/tui/src/multi_agents.rs
 @@ -26,9 +26,7 @@ use codex_protocol::ThreadId;
