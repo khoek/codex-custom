@@ -254,7 +254,8 @@ The installer supports native arm64 and x86_64 builds on macOS and Linux. It:
 3. uses Codex's canonical package builder to include `codex-code-mode-host`,
    `codex-exec-server`, `rg`, and, on Linux, `bwrap`, with verified
    Codex-published V8 sandbox archives and bindings;
-4. strips release debug information from the three locally built Codex binaries;
+4. builds with release debug information disabled to reduce peak disk use during linking,
+   then strips the three packaged Codex binaries;
 5. restores the submodule to its clean pinned state, including after failures;
 6. installs a timestamped package under
    `~/.local/lib/codex-custom/releases/`; and
@@ -302,6 +303,7 @@ the matching V8 sandbox archive and bindings before building all three Codex bin
 
 ```sh
 CODEX_REPO_ROOT="$PWD/codex" \
+CARGO_PROFILE_RELEASE_DEBUG=0 \
 python3 codex/scripts/build_codex_package.py \
     --target "$(rustc -vV | sed -n 's/^host: //p')" \
     --variant codex \
