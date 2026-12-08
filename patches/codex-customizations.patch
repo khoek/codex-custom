@@ -1,5 +1,5 @@
 diff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml
-index 33db96c9ee..9a4e10f7a7 100644
+index 33db96c9ee..3050070615 100644
 --- a/codex-rs/Cargo.toml
 +++ b/codex-rs/Cargo.toml
 @@ -179,7 +179,7 @@ members = [
@@ -7,12 +7,12 @@ index 33db96c9ee..9a4e10f7a7 100644
  
  [workspace.package]
 -version = "0.0.0"
-+version = "0.173.0-k.246e5bae"
++version = "0.175.0-k.47a3465a"
  # Track the edition for all workspace crates in one place. Individual
  # crates can still override this value, but keeping it here means new
  # crates created with `cargo new -w ...` automatically inherit the 2024
 diff --git a/codex-rs/cli/tests/snapshots/doctor_enterprise_network__network_only_config_failure_human_output.snap b/codex-rs/cli/tests/snapshots/doctor_enterprise_network__network_only_config_failure_human_output.snap
-index f2a7e97d2b..bf5a261b91 100644
+index f2a7e97d2b..0c1afd6624 100644
 --- a/codex-rs/cli/tests/snapshots/doctor_enterprise_network__network_only_config_failure_human_output.snap
 +++ b/codex-rs/cli/tests/snapshots/doctor_enterprise_network__network_only_config_failure_human_output.snap
 @@ -2,7 +2,7 @@
@@ -20,12 +20,12 @@ index f2a7e97d2b..bf5a261b91 100644
  expression: stdout
  ---
 -Codex Doctor v0.0.0
-+Codex Doctor v0.173.0-k.246e5bae
++Codex Doctor v0.175.0-k.47a3465a
  
  Notes
     [XX] config       config could not be loaded - Fix the reported config error, then rerun codex doctor.
 diff --git a/codex-rs/cli/tests/snapshots/doctor_enterprise_network__network_only_human_output.snap b/codex-rs/cli/tests/snapshots/doctor_enterprise_network__network_only_human_output.snap
-index 996f43b992..1aeab33e17 100644
+index 996f43b992..842658222a 100644
 --- a/codex-rs/cli/tests/snapshots/doctor_enterprise_network__network_only_human_output.snap
 +++ b/codex-rs/cli/tests/snapshots/doctor_enterprise_network__network_only_human_output.snap
 @@ -2,7 +2,7 @@
@@ -33,7 +33,7 @@ index 996f43b992..1aeab33e17 100644
  expression: stdout
  ---
 -Codex Doctor v0.0.0
-+Codex Doctor v0.173.0-k.246e5bae
++Codex Doctor v0.175.0-k.47a3465a
  
  Configuration
    [ok] config       loaded
