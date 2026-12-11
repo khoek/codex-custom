@@ -1,8 +1,8 @@
 diff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock
-index 16ca1e11c5..b8d38912da 100644
+index 0ce540dc71..912f35b6b1 100644
 --- a/codex-rs/Cargo.lock
 +++ b/codex-rs/Cargo.lock
-@@ -4204,6 +4204,7 @@ dependencies = [
+@@ -4245,6 +4245,7 @@ dependencies = [
   "http 1.4.0",
   "jsonwebtoken",
   "keyring",
@@ -11,10 +11,10 @@ index 16ca1e11c5..b8d38912da 100644
   "once_cell",
   "opentelemetry_sdk",
 diff --git a/codex-rs/app-server/src/request_processors/thread_processor.rs b/codex-rs/app-server/src/request_processors/thread_processor.rs
-index 90e10a8d41..69926cce58 100644
+index b8f02bb9f1..5dd8a52df6 100644
 --- a/codex-rs/app-server/src/request_processors/thread_processor.rs
 +++ b/codex-rs/app-server/src/request_processors/thread_processor.rs
-@@ -6223,9 +6223,13 @@ impl ThreadRequestProcessor {
+@@ -6316,9 +6316,13 @@ impl ThreadRequestProcessor {
      }
  
      /// Local discovery matches each recorded creator ID to the current login. Threads with
@@ -52,7 +52,7 @@ index 85e6bc85c2..24b67248b1 100644
          || thread.rollout_path.is_none()
          || (thread.creator_user_id.is_none() && thread.creator_account_id.is_none())
 diff --git a/codex-rs/cli/src/doctor.rs b/codex-rs/cli/src/doctor.rs
-index 613aabfa0e..fce4327820 100644
+index 39ee971098..35e97a8f2a 100644
 --- a/codex-rs/cli/src/doctor.rs
 +++ b/codex-rs/cli/src/doctor.rs
 @@ -56,6 +56,7 @@ use codex_login::CODEX_ACCESS_TOKEN_ENV_VAR;
@@ -73,7 +73,7 @@ index 613aabfa0e..fce4327820 100644
          "auth storage mode: {:?}",
          config.cli_auth_credentials_store_mode
 diff --git a/codex-rs/cli/src/main.rs b/codex-rs/cli/src/main.rs
-index 61be6e8f08..a567bec95f 100644
+index c4520fc690..65d99aec6a 100644
 --- a/codex-rs/cli/src/main.rs
 +++ b/codex-rs/cli/src/main.rs
 @@ -128,6 +128,91 @@ struct MultitoolCli {
@@ -168,7 +168,7 @@ index 61be6e8f08..a567bec95f 100644
      #[clap(flatten)]
      pub feature_toggles: FeatureToggles,
  
-@@ -1115,6 +1200,13 @@ async fn dispatch_cli(
+@@ -1119,6 +1204,13 @@ async fn dispatch_cli(
      config_override_args::expand_flags(&mut cli)?;
      let MultitoolCli {
          config_overrides: mut root_config_overrides,
@@ -182,7 +182,7 @@ index 61be6e8f08..a567bec95f 100644
          feature_toggles: _,
          remote,
          mut interactive,
-@@ -1128,6 +1220,53 @@ async fn dispatch_cli(
+@@ -1132,6 +1224,53 @@ async fn dispatch_cli(
      interactive.daemon_cli_executable = daemon_cli_executable
          .clone()
          .and_then(|path| AbsolutePathBuf::from_absolute_path(path).ok());
@@ -236,7 +236,7 @@ index 61be6e8f08..a567bec95f 100644
      let agents_options = match &subcommand {
          Some(Subcommand::Agents(options)) => Some(options),
          _ => None,
-@@ -2997,6 +3136,13 @@ enabled = true
+@@ -3006,6 +3145,13 @@ enabled = true
          let MultitoolCli {
              interactive,
              config_overrides: root_overrides,
@@ -250,7 +250,7 @@ index 61be6e8f08..a567bec95f 100644
              subcommand,
              feature_toggles: _,
              remote: _,
-@@ -3035,6 +3181,13 @@ enabled = true
+@@ -3044,6 +3190,13 @@ enabled = true
          let MultitoolCli {
              interactive,
              config_overrides: root_overrides,
@@ -264,7 +264,7 @@ index 61be6e8f08..a567bec95f 100644
              subcommand,
              feature_toggles: _,
              remote: _,
-@@ -3075,6 +3228,13 @@ enabled = true
+@@ -3084,6 +3237,13 @@ enabled = true
          let MultitoolCli {
              interactive,
              config_overrides: root_overrides,
@@ -278,7 +278,7 @@ index 61be6e8f08..a567bec95f 100644
              subcommand,
              feature_toggles: _,
              remote: _,
-@@ -3340,6 +3500,149 @@ enabled = true
+@@ -3349,6 +3509,149 @@ enabled = true
          }
      }
  
@@ -1319,7 +1319,7 @@ index 0000000000..cdfc62e54b
 +    assert!(status.success(), "lock helper failed with {status}");
 +}
 diff --git a/codex-rs/login/src/auth/manager.rs b/codex-rs/login/src/auth/manager.rs
-index d2b789c2f0..be2ec7cd75 100644
+index 5f05ec3347..49360eb69e 100644
 --- a/codex-rs/login/src/auth/manager.rs
 +++ b/codex-rs/login/src/auth/manager.rs
 @@ -58,6 +58,7 @@ use super::change_state::AuthChangeState;
@@ -1351,7 +1351,7 @@ index d2b789c2f0..be2ec7cd75 100644
          return Ok(false);
      }
      let storage = create_auth_storage(
-@@ -1266,6 +1272,7 @@ pub fn save_auth(
+@@ -1271,6 +1277,7 @@ pub fn save_auth(
      auth_credentials_store_mode: AuthCredentialsStoreMode,
      keyring_backend_kind: AuthKeyringBackendKind,
  ) -> std::io::Result<()> {
@@ -1359,7 +1359,7 @@ index d2b789c2f0..be2ec7cd75 100644
      let storage = create_auth_storage(
          codex_home.to_path_buf(),
          auth_credentials_store_mode,
-@@ -1849,20 +1856,30 @@ async fn request_chatgpt_token_refresh(
+@@ -1875,20 +1882,30 @@ async fn request_chatgpt_token_refresh(
                  return Err(denied.into());
              }
              let status = rejection.status;
@@ -1395,7 +1395,7 @@ index d2b789c2f0..be2ec7cd75 100644
                  )))
              }
          }
-@@ -1873,10 +1890,7 @@ async fn request_chatgpt_token_refresh(
+@@ -1899,10 +1916,7 @@ async fn request_chatgpt_token_refresh(
      }
  }
  
@@ -1407,7 +1407,7 @@ index d2b789c2f0..be2ec7cd75 100644
      let normalized_code = code.map(str::to_ascii_lowercase);
      let reason = match normalized_code.as_deref() {
          Some("refresh_token_expired") => RefreshTokenFailedReason::Expired,
-@@ -1885,10 +1899,6 @@ fn classify_refresh_token_failure(
+@@ -1911,10 +1925,6 @@ fn classify_refresh_token_failure(
          _ => RefreshTokenFailedReason::Other,
      };
  
@@ -1418,7 +1418,7 @@ index d2b789c2f0..be2ec7cd75 100644
      let message = match reason {
          RefreshTokenFailedReason::Expired => REFRESH_TOKEN_EXPIRED_MESSAGE.to_string(),
          RefreshTokenFailedReason::Exhausted => REFRESH_TOKEN_REUSED_MESSAGE.to_string(),
-@@ -1899,6 +1909,21 @@ fn classify_refresh_token_failure(
+@@ -1925,6 +1935,21 @@ fn classify_refresh_token_failure(
      RefreshTokenFailedError::new(reason, message)
  }
  
@@ -1440,7 +1440,7 @@ index d2b789c2f0..be2ec7cd75 100644
  #[derive(Deserialize, Clone)]
  struct RefreshResponse {
      id_token: Option<String>,
-@@ -3354,6 +3379,12 @@ impl AuthManager {
+@@ -3380,6 +3405,12 @@ impl AuthManager {
          self.external_auth_provider().is_some()
      }
  
@@ -1453,7 +1453,7 @@ index d2b789c2f0..be2ec7cd75 100644
      pub fn is_workload_identity_selected(&self) -> bool {
          self.workload_identity_selected
      }
-@@ -3582,6 +3613,16 @@ impl AuthManager {
+@@ -3608,6 +3639,16 @@ impl AuthManager {
          {
              return Ok(());
          }
@@ -1470,7 +1470,7 @@ index d2b789c2f0..be2ec7cd75 100644
          let expected_account_id = auth_before_reload
              .as_ref()
              .and_then(CodexAuth::get_account_id);
-@@ -3622,6 +3663,41 @@ impl AuthManager {
+@@ -3648,6 +3689,41 @@ impl AuthManager {
                  REFRESH_TOKEN_UNKNOWN_MESSAGE.to_string(),
              ))
          })?;

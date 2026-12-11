@@ -1,17 +1,17 @@
 diff --git a/codex-rs/linux-sandbox/src/bwrap.rs b/codex-rs/linux-sandbox/src/bwrap.rs
-index 56ec97dd75..264d4686ec 100644
+index 8e2069e2a0..d1b7b4aa8e 100644
 --- a/codex-rs/linux-sandbox/src/bwrap.rs
 +++ b/codex-rs/linux-sandbox/src/bwrap.rs
-@@ -648,6 +648,7 @@ fn create_filesystem_args(
-         }
-         append_daemon_socket_masks(&mut bwrap_args.args, mount_root, &daemon_directories)?;
- 
+@@ -727,6 +727,7 @@ pub(crate) fn create_filesystem_plan(
+         bwrap_args.args.push(path_to_string(mount_root));
+         bwrap_args.args.push(path_to_string(mount_root));
+         let mut parents = BTreeSet::new();
 +        let file_mount = fs::metadata(mount_root)?.is_file();
          let mut read_only_mounts = IndexSet::new();
          for writable_root in aliases {
              let root = writable_root.root.as_path();
-@@ -674,10 +675,13 @@ fn create_filesystem_args(
-                 };
+@@ -749,10 +750,13 @@ pub(crate) fn create_filesystem_plan(
+                 });
                  *deferred_by_path.entry(target).or_insert(false) |= deferred;
              }
 -            for name in &writable_root.protected_metadata_names {
@@ -29,10 +29,10 @@ index 56ec97dd75..264d4686ec 100644
              deferred_by_path.sort_by_key(|path, _| path_depth(path));
              for (subpath, deferred) in deferred_by_path {
 diff --git a/codex-rs/linux-sandbox/src/bwrap_tests.rs b/codex-rs/linux-sandbox/src/bwrap_tests.rs
-index 227ad13ece..631c9c785a 100644
+index e52c67ec05..c8ad2a3b3c 100644
 --- a/codex-rs/linux-sandbox/src/bwrap_tests.rs
 +++ b/codex-rs/linux-sandbox/src/bwrap_tests.rs
-@@ -1225,6 +1225,17 @@ fn split_policy_reenables_writable_files_after_unreadable_parent() {
+@@ -1326,6 +1326,17 @@ fn split_policy_reenables_writable_files_after_unreadable_parent() {
          "expected unreadable parent mask before rebinding writable file child: {:#?}",
          args.args
      );

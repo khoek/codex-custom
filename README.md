@@ -1,7 +1,7 @@
 # codex-custom
 
 This repository pins the upstream [OpenAI Codex](https://github.com/openai/codex)
-repository as a submodule at commit `47a3465a581e8d3f1c86628a6ba6d478d2a92e29`
+repository as a submodule at commit `3c2206dadf2e863e7cb66d5317b835f063c3a436`
 from upstream `main`. The custom version is `0.175.0-k.47a3465a`. It carries a
 small, ordered patch series:
 

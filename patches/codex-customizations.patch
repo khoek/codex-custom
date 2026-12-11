@@ -1,5 +1,5 @@
 diff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml
-index 33db96c9ee..3050070615 100644
+index 69e70f89f5..8484995d84 100644
 --- a/codex-rs/Cargo.toml
 +++ b/codex-rs/Cargo.toml
 @@ -179,7 +179,7 @@ members = [
@@ -38,10 +38,10 @@ index 996f43b992..842658222a 100644
  Configuration
    [ok] config       loaded
 diff --git a/codex-rs/core/src/client.rs b/codex-rs/core/src/client.rs
-index dc869456d7..b61670fd93 100644
+index 224a9b3898..0c55ee63a6 100644
 --- a/codex-rs/core/src/client.rs
 +++ b/codex-rs/core/src/client.rs
-@@ -1307,11 +1307,9 @@ impl ModelClient {
+@@ -1350,11 +1350,9 @@ impl ModelClient {
              prefix.push(instructions);
          }
          input.splice(0..0, prefix);
@@ -56,48 +56,20 @@ index dc869456d7..b61670fd93 100644
          }
          if !is_openai {
              for item in &mut input {
-diff --git a/codex-rs/core/src/compact.rs b/codex-rs/core/src/compact.rs
-index 4ccff8f58e..4e40c954b9 100644
---- a/codex-rs/core/src/compact.rs
-+++ b/codex-rs/core/src/compact.rs
-@@ -305,6 +305,7 @@ async fn run_compact_task_inner_impl(
- 
-     let max_retries = turn_context.provider.info().stream_max_retries();
-     let mut retries = 0;
-+    let mut quota_retries = 0;
-     // Reuse one client session so turn-scoped state (sticky routing and websocket incremental
-     // request tracking) survives retries within this compact turn.
-     let mut client_session = sess.services.model_client.new_session();
-@@ -370,6 +371,16 @@ async fn run_compact_task_inner_impl(
-                 sess.set_total_tokens_full(turn_context.as_ref()).await;
-                 return Err(e);
-             }
-+            Err(e) if matches!(e.details(), CodexErrorDetails::QuotaExceeded) => {
-+                crate::responses_retry::wait_for_quota_retry(
-+                    &mut quota_retries,
-+                    e,
-+                    &sess,
-+                    turn_context.as_ref(),
-+                    codex_client::RetryOperation::Sampling,
-+                )
-+                .await?;
-+            }
-             Err(e) if retries < max_retries => {
-                 retries += 1;
-                 let Some(delay) = e.retry_delay(retries) else {
 diff --git a/codex-rs/core/src/responses_retry.rs b/codex-rs/core/src/responses_retry.rs
-index 28868ce026..4bd3d3ea2c 100644
+index 36bb6873ea..299ed3535b 100644
 --- a/codex-rs/core/src/responses_retry.rs
 +++ b/codex-rs/core/src/responses_retry.rs
-@@ -1,6 +1,6 @@
+@@ -1,7 +1,7 @@
  //! Shared retry and transport fallback decisions for Responses requests.
+ //! Required compaction shares sampling's retry policy. Optional post-turn work stays bounded.
  //! Content-filter guidance is recorded for sampling requests before retry decisions.
 -//! Server advice controls timing without extending configured retry limits.
 +//! API quota failures wait for recovery; other errors retain configured retry limits.
  
  use std::time::Duration;
  
-@@ -48,6 +48,7 @@ pub(crate) fn is_terminal_sampling_outcome(error: &CodexErr) -> bool {
+@@ -82,6 +82,7 @@ pub(crate) fn is_terminal_sampling_outcome(error: &CodexErr) -> bool {
  
  pub(crate) struct ResponsesStreamRetryState {
      retries: u64,
@@ -105,7 +77,7 @@ index 28868ce026..4bd3d3ea2c 100644
      connection_retries: u64,
      connection_retry_delay: Duration,
  }
-@@ -56,6 +57,7 @@ impl Default for ResponsesStreamRetryState {
+@@ -90,6 +91,7 @@ impl Default for ResponsesStreamRetryState {
      fn default() -> Self {
          Self {
              retries: 0,
@@ -113,9 +85,9 @@ index 28868ce026..4bd3d3ea2c 100644
              connection_retries: 0,
              connection_retry_delay: INITIAL_CONNECTION_RETRY_DELAY,
          }
-@@ -102,6 +104,17 @@ pub(crate) async fn handle_response_stream_error(
-         ResponsesStreamRequest::Sampling => RetryOperation::Sampling,
-         ResponsesStreamRequest::RemoteCompactionV2 => RetryOperation::RemoteCompactionV2,
+@@ -140,6 +142,17 @@ pub(crate) async fn handle_response_stream_error(
+             (RetryOperation::RemoteCompactionV2, Some(phase))
+         }
      };
 +    if matches!(err.details(), CodexErrorDetails::QuotaExceeded) {
 +        wait_for_quota_retry(
@@ -131,7 +103,7 @@ index 28868ce026..4bd3d3ea2c 100644
      let retry_count = retry_state.retries.saturating_add(1);
      let Some(delay) = err.retry_delay(retry_count) else {
          return Err(err);
-@@ -218,6 +231,37 @@ fn should_report_first_websocket_retry(
+@@ -256,6 +269,37 @@ fn should_report_first_websocket_retry(err: &CodexErr, delay: Duration) -> bool
          }
  }
  
@@ -170,10 +142,10 @@ index 28868ce026..4bd3d3ea2c 100644
      request: ResponsesStreamRequest,
      turn_context: &TurnContext,
 diff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs
-index 16d22bdd83..47f7303e57 100644
+index 24cf841704..2a23f96ac1 100644
 --- a/codex-rs/core/src/session/mod.rs
 +++ b/codex-rs/core/src/session/mod.rs
-@@ -6536,14 +6536,19 @@ impl Session {
+@@ -6593,14 +6593,19 @@ impl Session {
          message: impl Into<String>,
          codex_error: CodexErr,
      ) {
@@ -198,10 +170,10 @@ index 16d22bdd83..47f7303e57 100644
          self.send_event(turn_context, event).await;
      }
 diff --git a/codex-rs/protocol/src/error.rs b/codex-rs/protocol/src/error.rs
-index 8488d8be87..61569ed11a 100644
+index 4230cddcd4..33dd096bef 100644
 --- a/codex-rs/protocol/src/error.rs
 +++ b/codex-rs/protocol/src/error.rs
-@@ -103,6 +103,7 @@ pub struct CodexErr {
+@@ -116,6 +116,7 @@ pub struct CodexErr {
  enum RetryPolicy {
      Never,
      ServerDirected,
@@ -209,7 +181,7 @@ index 8488d8be87..61569ed11a 100644
      Backoff,
      FallBackToHttp,
  }
-@@ -504,6 +505,10 @@ impl CodexErr {
+@@ -521,6 +522,10 @@ impl CodexErr {
          match self.retry_policy() {
              RetryPolicy::Never => None,
              RetryPolicy::ServerDirected => self.server_retry_delay(),
@@ -220,15 +192,15 @@ index 8488d8be87..61569ed11a 100644
              RetryPolicy::Backoff | RetryPolicy::FallBackToHttp => Some(
                  self.server_retry_delay()
                      .unwrap_or_else(|| backoff(retry_count)),
-@@ -529,7 +534,6 @@ impl CodexErr {
+@@ -546,7 +551,6 @@ impl CodexErr {
              | CodexErrorDetails::Fatal(_)
              | CodexErrorDetails::UsageAccountingFailed(_)
              | CodexErrorDetails::UsageNotIncluded
 -            | CodexErrorDetails::QuotaExceeded
              | CodexErrorDetails::APISpendLimitExceeded(_)
+             | CodexErrorDetails::GatewaySpendLimitExceeded { .. }
              | CodexErrorDetails::InvalidImageRequest()
-             | CodexErrorDetails::InvalidRequest(_)
-@@ -557,13 +561,15 @@ impl CodexErr {
+@@ -575,13 +579,15 @@ impl CodexErr {
              | CodexErrorDetails::WorkspaceAccessDenied(_)
              | CodexErrorDetails::AccessProgramNotEnabled(_)
              | CodexErrorDetails::MisalignmentPolicyViolation { .. } => RetryPolicy::Never,
@@ -248,48 +220,38 @@ index 8488d8be87..61569ed11a 100644
              | CodexErrorDetails::RequestTimeout
              | CodexErrorDetails::UnexpectedStatus(_)
 diff --git a/codex-rs/tui/src/app/background_requests.rs b/codex-rs/tui/src/app/background_requests.rs
-index 9dc03492c9..354905450f 100644
+index 94bcdcfd0e..122e8c6968 100644
 --- a/codex-rs/tui/src/app/background_requests.rs
 +++ b/codex-rs/tui/src/app/background_requests.rs
-@@ -853,27 +853,45 @@ pub(super) async fn fetch_account_rate_limits(
-             request_id: request_id.clone(),
-             params: Some(GetAccountRateLimitsParams {
-                 thread_id: None,
--                supports_luna_reserve: true,
-+                supports_luna_reserve: false,
-                 exclude_reset_credit_details: origin == RateLimitRefreshOrigin::Periodic,
-             }),
-         })
-         .await;
-     // Older remote app servers accept only null params. Keep their usage reads working
-     // without opting them into exposure or pretending that they support the new capability.
--    if matches!(
-+    let result = if matches!(
-         &result,
-         Err(codex_app_server_client::TypedRequestError::Server { source, .. })
-             if matches!(source.code, -32600 | -32602)
-     ) {
--        return request_handle
-+        request_handle
-             .request_typed(ClientRequest::GetAccountRateLimits {
-                 request_id,
-                 params: None,
-             })
-             .await
--            .wrap_err("account/rateLimits/read failed in TUI");
-+    } else {
-+        result
-+    };
-+    let mut response: GetAccountRateLimitsResponse =
-+        result.wrap_err("account/rateLimits/read failed in TUI")?;
+@@ -185,7 +185,7 @@ impl App {
+         };
+         let params = GetAccountRateLimitsParams {
+             thread_id: thread_id.map(|id| id.to_string()),
+-            supports_luna_reserve: true,
++            supports_luna_reserve: false,
+             exclude_reset_credit_details: origin == RateLimitRefreshOrigin::Periodic,
+         };
+         let request_handle = app_server.request_handle();
+@@ -975,7 +975,7 @@ async fn fetch_account_rate_limits(
+             },
+         )
+     };
+-    let response = match read(Some(params)).await {
++    let mut response = match read(Some(params)).await {
+         Err(TypedRequestError::Server { source: error, .. })
+             if matches!(source, RateLimitSource::Provider { .. })
+                 && error
+@@ -999,6 +999,21 @@ async fn fetch_account_rate_limits(
+         result => result,
+     }
+     .map_err(|_| RateLimitReadError::Failed("account/rateLimits/read failed in TUI".into()))?;
 +    // Reserve is disabled in this build. Ignore unsolicited offers before they can
 +    // change task settings or hold queued input waiting for a Reserve transition.
 +    if response.rate_limit_upsell.as_ref().is_some_and(|banner| {
 +        banner["banner_type"].as_str() == Some(crate::backend_banners::LUNA_RESERVE_BANNER)
 +    }) {
 +        response.rate_limit_upsell = None;
-     }
--    result.wrap_err("account/rateLimits/read failed in TUI")
++    }
 +    if let Some(fallbacks) = response
 +        .rate_limit_upsell
 +        .as_mut()
@@ -298,15 +260,14 @@ index 9dc03492c9..354905450f 100644
 +    {
 +        fallbacks.retain(|model| model.as_str() != Some(crate::model_catalog::LUNA_RESERVE_MODEL));
 +    }
-+    Ok(response)
- }
- 
- pub(super) async fn fetch_thread_usage(
+     let RateLimitSource::Provider { provider_id, .. } = source else {
+         return Ok(response);
+     };
 diff --git a/codex-rs/tui/src/app/input.rs b/codex-rs/tui/src/app/input.rs
-index e8c7c532db..62f4b8b2df 100644
+index 2e95be311a..1b0c6d18bd 100644
 --- a/codex-rs/tui/src/app/input.rs
 +++ b/codex-rs/tui/src/app/input.rs
-@@ -670,12 +670,11 @@ impl App {
+@@ -713,12 +713,11 @@ impl App {
                  return;
              }
          }
@@ -325,10 +286,10 @@ index e8c7c532db..62f4b8b2df 100644
              && self.chat_widget.no_modal_or_popup_active()
              // Alt+Left/Right are also natural word-motion keys in the composer. Keep agent
 diff --git a/codex-rs/tui/src/chatwidget/rate_limits.rs b/codex-rs/tui/src/chatwidget/rate_limits.rs
-index ccddb673d2..a289442a69 100644
+index 1911a3ccf1..5f5fef819f 100644
 --- a/codex-rs/tui/src/chatwidget/rate_limits.rs
 +++ b/codex-rs/tui/src/chatwidget/rate_limits.rs
-@@ -685,6 +685,13 @@ impl ChatWidget {
+@@ -753,6 +753,13 @@ impl ChatWidget {
              items,
              ..SelectionViewParams::picker()
          });
