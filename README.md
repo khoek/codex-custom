@@ -1,7 +1,7 @@
 # codex-custom
 
 This repository pins the upstream [OpenAI Codex](https://github.com/openai/codex)
-repository as a submodule at commit `3c2206dadf2e863e7cb66d5317b835f063c3a436`
+repository as a submodule at commit `24231465b3b2fe42b283303dbbe7d4765f8c9801`
 from upstream `main`. The custom version is `0.178.0-k.3c2206da`. It carries a
 small, ordered patch series:
 
@@ -201,7 +201,8 @@ reload, authority request, and persistence transaction. A second process then
 reloads the newly issued refresh token instead of replaying a stale one. Codex
 does not create adjacent `.refresh.lock` or `.json.lock` files or a home `auth.lock` for managed
 credentials; the explicit broker mutation lock serializes refresh and persistence,
-including workspace-switch writes. Invocations without any downstream
+including workspace-switch writes. Each broker slot holds a single login, so adding a second
+saved account is disabled for managed credentials. Invocations without any downstream
 credential arguments retain the ordinary Codex auth path and behavior.
 OAuth refresh failures retain response bodies only long enough to classify them internally; logs
 and returned transient errors expose only the HTTP status and a closed, nonsecret failure class.

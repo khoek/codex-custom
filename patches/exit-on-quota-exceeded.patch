@@ -541,7 +541,7 @@ index 2c9ae25100..5357067ec9 100644
              event,
              TuiEvent::Draw | TuiEvent::Resume | TuiEvent::Resize(_) | TuiEvent::FocusGained
 diff --git a/codex-rs/tui/src/app/app_server_events.rs b/codex-rs/tui/src/app/app_server_events.rs
-index 133f2c7b48..bd40a7d5db 100644
+index 39ef7465d4..b71e2c9328 100644
 --- a/codex-rs/tui/src/app/app_server_events.rs
 +++ b/codex-rs/tui/src/app/app_server_events.rs
 @@ -2,6 +2,7 @@
@@ -585,31 +585,31 @@ index 133f2c7b48..bd40a7d5db 100644
  impl App {
      pub(super) fn refresh_connector_directories(
          &mut self,
-@@ -56,6 +64,76 @@ impl App {
+@@ -56,6 +64,72 @@ impl App {
          }
      }
  
-+    pub(super) fn quota_recovery_args(&self) -> Vec<String> {
++    pub(super) async fn quota_recovery_args(&self) -> Vec<String> {
 +        // UI selections such as /fast reach the widget before the asynchronous session cache.
 +        // Use that cache only when another thread is displayed.
-+        let (model, model_provider, service_tier, reasoning_effort) = if let Some(session) =
-+            self.primary_session_configured.as_ref()
-+            && self.chat_widget.thread_id() != Some(session.thread_id)
-+        {
-+            (
-+                session.model.clone(),
-+                session.model_provider_id.clone(),
-+                session.service_tier.clone(),
-+                session.reasoning_effort.clone(),
-+            )
-+        } else {
-+            (
-+                self.chat_widget.current_model().to_string(),
-+                self.chat_widget.config_ref().model_provider_id.clone(),
-+                self.chat_widget.current_service_tier().map(str::to_string),
-+                self.chat_widget.current_reasoning_effort(),
-+            )
-+        };
++        let (model, model_provider, service_tier, reasoning_effort) =
++            if self.chat_widget.thread_id() != self.root_thread_id()
++                && let Some(session) = self.root_session().await
++            {
++                (
++                    session.model,
++                    session.model_provider_id,
++                    session.service_tier,
++                    session.reasoning_effort,
++                )
++            } else {
++                (
++                    self.chat_widget.current_model().to_string(),
++                    self.chat_widget.config_ref().model_provider_id.clone(),
++                    self.chat_widget.current_service_tier().map(str::to_string),
++                    self.chat_widget.current_reasoning_effort(),
++                )
++            };
 +        let mut args = vec![
 +            "--model".to_string(),
 +            model,
@@ -632,11 +632,7 @@ index 133f2c7b48..bd40a7d5db 100644
 +        args
 +    }
 +
-+    fn prepare_quota_exceeded_exit(&mut self, notification_thread_id: ThreadId) {
-+        let resumable_thread_id = self
-+            .primary_thread_id
-+            .or_else(|| self.chat_widget.thread_id())
-+            .unwrap_or(notification_thread_id);
++    async fn prepare_quota_exceeded_exit(&mut self, resumable_thread_id: ThreadId) {
 +        self.quota_exceeded_exit_thread_id = Some(resumable_thread_id);
 +
 +        // Freeze local input before the error notification can finalize the turn and drain queues.
@@ -644,7 +640,7 @@ index 133f2c7b48..bd40a7d5db 100644
 +            .set_queue_autosend_suppressed(/*suppressed*/ true);
 +        self.chat_widget
 +            .set_initial_user_message_submit_suppressed(/*suppressed*/ true);
-+        let resume_args = self.quota_recovery_args();
++        let resume_args = self.quota_recovery_args().await;
 +        match self
 +            .thread_views
 +            .current_mut()
@@ -662,7 +658,7 @@ index 133f2c7b48..bd40a7d5db 100644
      async fn reject_unsupported_app_server_request(
          &mut self,
          unsupported: super::app_server_requests::UnsupportedAppServerRequest,
-@@ -628,6 +706,16 @@ impl App {
+@@ -625,6 +699,16 @@ impl App {
              }
  
              ServerNotification::AccountRateLimitsUpdated(notification) => {
@@ -679,7 +675,7 @@ index 133f2c7b48..bd40a7d5db 100644
                  let workspace_hard_stop = matches!(
                      notification.rate_limits.rate_limit_reached_type,
                      Some(
-@@ -753,6 +841,37 @@ impl App {
+@@ -750,6 +834,37 @@ impl App {
              _ => {}
          }
  
@@ -717,22 +713,22 @@ index 133f2c7b48..bd40a7d5db 100644
          match target {
              ServerNotificationThreadTarget::Thread(thread_id) => {
                  if self.saved_openings.observe(
-@@ -816,6 +935,13 @@ impl App {
+@@ -813,6 +928,13 @@ impl App {
                  {
                      return;
                  }
 +                let request_quota_exit = outcome.is_some()
-+                    && self.primary_thread_id == Some(thread_id)
++                    && self.root_thread_id() == Some(thread_id)
 +                    && self.quota_exceeded_exit_thread_id.is_none();
 +                if let Some(outcome) = outcome.filter(|_| request_quota_exit) {
 +                    self.supervised_outcome = outcome;
-+                    self.prepare_quota_exceeded_exit(thread_id);
++                    self.prepare_quota_exceeded_exit(thread_id).await;
 +                }
-                 let result = if self.primary_thread_id.is_none() && !background_voice {
-                     self.enqueue_primary_thread_notification(notification).await
-                 } else {
-@@ -826,6 +952,10 @@ impl App {
-                 if let Err(err) = result {
+                 if self.task_root.is_none() && !background_voice {
+                     self.startup_events
+                         .push_back(ThreadBufferedEvent::Notification(Box::new(notification)));
+@@ -822,6 +944,10 @@ impl App {
+                 {
                      tracing::warn!("failed to enqueue app-server notification: {err}");
                  }
 +                if request_quota_exit {
@@ -808,7 +804,7 @@ index 53d6d2f795..de8068d221 100644
              lines.push(message.to_string());
              let mut resume_command = disconnect.command.clone();
 diff --git a/codex-rs/tui/src/app/startup.rs b/codex-rs/tui/src/app/startup.rs
-index c42f356bd6..445d661909 100644
+index 64ca2f5399..c0ea5d5239 100644
 --- a/codex-rs/tui/src/app/startup.rs
 +++ b/codex-rs/tui/src/app/startup.rs
 @@ -337,12 +337,15 @@ impl App {
@@ -827,7 +823,7 @@ index c42f356bd6..445d661909 100644
          state_db: Option<StateDbHandle>,
          environment_manager: Arc<EnvironmentManager>,
          startup_elapsed_before_app: Duration,
-@@ -1211,6 +1214,12 @@ See the Codex keymap documentation for supported actions and examples."
+@@ -1227,6 +1230,12 @@ See the Codex keymap documentation for supported actions and examples."
              pending_update_action: None,
              daemon_restart: None,
              remote_control_pending: false,
@@ -840,7 +836,7 @@ index c42f356bd6..445d661909 100644
              pending_shutdown_exit_thread_id: None,
              windows_sandbox: WindowsSandboxState {
                  prompt_after_trust: should_prompt_windows_sandbox_nux_at_startup
-@@ -1339,7 +1348,39 @@ See the Codex keymap documentation for supported actions and examples."
+@@ -1351,7 +1360,39 @@ See the Codex keymap documentation for supported actions and examples."
                  app.refresh_saved_chats(&app_server, thread_id);
              }
              view.apply(&mut app, thread_id);
@@ -881,7 +877,7 @@ index c42f356bd6..445d661909 100644
                  && should_prompt_for_paused_goal_after_startup_resume
                  && let Err(err) = startup_draft
                      .run_until(
-@@ -1353,6 +1394,16 @@ See the Codex keymap documentation for supported actions and examples."
+@@ -1365,6 +1406,16 @@ See the Codex keymap documentation for supported actions and examples."
              {
                  return shutdown_on_startup_error(app_server, &mut other_backends, err).await;
              }
@@ -898,7 +894,7 @@ index c42f356bd6..445d661909 100644
          }
          if !start_in_agents_overview
              && !pending_startup_thread_start
-@@ -2191,6 +2242,29 @@ See the Codex keymap documentation for supported actions and examples."
+@@ -2214,6 +2265,29 @@ See the Codex keymap documentation for supported actions and examples."
                  return Err(err.wrap_err(archive_warnings.join("\n")));
              }
          };
@@ -925,7 +921,7 @@ index c42f356bd6..445d661909 100644
 +            },
 +            (None, _) => exit_reason,
 +        };
-         let mut info = app.exit_info(exit_reason);
+         let mut info = app.exit_info(exit_reason).await;
          info.archive_warnings = archive_warnings;
          // Once raw mode is disabled, a second Ctrl+C becomes a console event.
 diff --git a/codex-rs/tui/src/app/test_support.rs b/codex-rs/tui/src/app/test_support.rs
@@ -1033,10 +1029,10 @@ index 6b07a910df..44f8c0b498 100644
          .await;
          assert!(
 diff --git a/codex-rs/tui/src/app/tests/rate_limits.rs b/codex-rs/tui/src/app/tests/rate_limits.rs
-index 77640d7570..69517b3142 100644
+index 063ab7c47e..5c1458d4d3 100644
 --- a/codex-rs/tui/src/app/tests/rate_limits.rs
 +++ b/codex-rs/tui/src/app/tests/rate_limits.rs
-@@ -247,6 +247,140 @@ async fn monthly_provider_notice_waits_for_fresh_spend_after_a_thread_switch() -
+@@ -247,6 +247,145 @@ async fn monthly_provider_notice_waits_for_fresh_spend_after_a_thread_switch() -
      Ok(())
  }
  
@@ -1079,6 +1075,7 @@ index 77640d7570..69517b3142 100644
 +        let app_server = crate::start_embedded_app_server_for_picker(app.chat_widget.config_ref())
 +            .await
 +            .expect("embedded app server");
++        app.bind_test_backend(app_server.backend_id());
 +        let primary_thread_id =
 +            ThreadId::from_string("123e4567-e89b-12d3-a456-426614174000").unwrap();
 +        let subagent_thread_id =
@@ -1088,7 +1085,7 @@ index 77640d7570..69517b3142 100644
 +        } else {
 +            primary_thread_id
 +        };
-+        app.primary_thread_id = Some(primary_thread_id);
++        app.bind_task_root(primary_thread_id);
 +        if error_from_subagent {
 +            app.bind_thread_view(Some(subagent_thread_id));
 +            app.threads.thread_event_channels.insert(
@@ -1102,7 +1099,11 @@ index 77640d7570..69517b3142 100644
 +        primary_session.model_provider_id = "openai".to_string();
 +        primary_session.service_tier = error_from_subagent.then(|| "fast".to_string());
 +        primary_session.reasoning_effort = Some(ReasoningEffortConfig::XHigh);
-+        app.primary_session_configured = Some(primary_session);
++        app.ensure_thread_channel(primary_thread_id)
++            .store
++            .lock()
++            .await
++            .session = Some(primary_session);
 +        app.exit_on_quota_exceeded = true;
 +
 +        let mut snapshot = rate_limit_snapshot(100, None, None);
@@ -1152,7 +1153,7 @@ index 77640d7570..69517b3142 100644
 +            (!error_from_subagent).then_some(1_800_100_000),
 +        );
 +        assert_eq!(
-+            app.quota_recovery_args(),
++            app.quota_recovery_args().await,
 +            vec![
 +                "--model",
 +                "gpt-5.6",
@@ -1177,7 +1178,7 @@ index 77640d7570..69517b3142 100644
  #[tokio::test]
  async fn provider_usage_refreshes_status_and_rejects_stale_thread_reads() -> Result<()> {
      use super::backend_banner_recovery_tests::next_rate_limits_loaded;
-@@ -547,6 +681,223 @@ experimental_bearer_token = "fake-provider-token"
+@@ -547,6 +686,219 @@ experimental_bearer_token = "fake-provider-token"
      Ok(())
  }
  
@@ -1202,11 +1203,7 @@ index 77640d7570..69517b3142 100644
 +        let expected = app.chat_widget.current_service_tier().unwrap().to_string();
 +        assert_ne!(Some(expected.as_str()), initial_tier);
 +        assert_eq!(
-+            app.primary_session_configured
-+                .as_ref()
-+                .unwrap()
-+                .service_tier
-+                .as_deref(),
++            app.root_session().await.unwrap().service_tier.as_deref(),
 +            initial_tier
 +        );
 +        assert!(!events.is_empty(), "settings events must still be pending");
@@ -1251,7 +1248,7 @@ index 77640d7570..69517b3142 100644
 +        } else {
 +            primary_thread_id
 +        };
-+        app.primary_thread_id = Some(primary_thread_id);
++        app.bind_task_root(primary_thread_id);
 +        app.exit_on_quota_exceeded = true;
 +        for _ in 0..2 {
 +            app.handle_app_server_event(
@@ -1313,7 +1310,7 @@ index 77640d7570..69517b3142 100644
 +            .expect("embedded app server");
 +        let primary = ThreadId::new();
 +        let child = ThreadId::new();
-+        app.primary_thread_id = Some(primary);
++        app.bind_task_root(primary);
 +        app.threads.thread_event_channels.insert(
 +            child,
 +            ThreadEventChannel::new(THREAD_EVENT_CHANNEL_CAPACITY),
@@ -1374,7 +1371,7 @@ index 77640d7570..69517b3142 100644
 +        .await
 +        .expect("embedded app server");
 +    let primary_thread_id = ThreadId::from_string("123e4567-e89b-12d3-a456-426614174000").unwrap();
-+    app.primary_thread_id = Some(primary_thread_id);
++    app.bind_task_root(primary_thread_id);
 +
 +    for (enabled, will_retry, error_info) in [
 +        (false, false, CodexErrorInfo::UsageLimitExceeded),
@@ -1655,10 +1652,10 @@ index 870df410ca..dd40f9d230 100644
          async {
              let request = first_commands.recv().await.expect("initial config read");
 diff --git a/codex-rs/tui/src/app/thread_goal_actions.rs b/codex-rs/tui/src/app/thread_goal_actions.rs
-index b40a9591b8..0fd00840c3 100644
+index db4b424d8c..8ecefb0bb0 100644
 --- a/codex-rs/tui/src/app/thread_goal_actions.rs
 +++ b/codex-rs/tui/src/app/thread_goal_actions.rs
-@@ -86,6 +86,41 @@ impl App {
+@@ -128,6 +128,41 @@ impl App {
          }
      }
  
@@ -1700,16 +1697,21 @@ index b40a9591b8..0fd00840c3 100644
      pub(super) async fn open_thread_goal_editor(
          &mut self,
          app_server: &mut AppServerSession,
-@@ -236,7 +271,7 @@ impl App {
+@@ -283,11 +318,11 @@ impl App {
          app_server: &mut AppServerSession,
          thread_id: ThreadId,
          status: ThreadGoalStatus,
 -    ) {
 +    ) -> bool {
+         if status == ThreadGoalStatus::Active
+             && self.goal_tools_disabled(app_server, thread_id).await
+         {
+-            return;
++            return false;
+         }
          let result = app_server
              .thread_goal_set(
-                 thread_id,
-@@ -252,9 +287,10 @@ impl App {
+@@ -304,9 +339,10 @@ impl App {
                  .await
                  .is_ok_and(|response| response.goal.is_none());
          if self.current_displayed_thread_id() != Some(thread_id) {
@@ -1721,7 +1723,7 @@ index b40a9591b8..0fd00840c3 100644
          match result {
              Ok(response) => self.chat_widget.add_info_message(
                  format!("Goal {}", goal_status_label(response.goal.status)),
-@@ -267,6 +303,7 @@ impl App {
+@@ -322,6 +358,7 @@ impl App {
                  .chat_widget
                  .add_error_message(thread_goal_error_message("update", &err)),
          }

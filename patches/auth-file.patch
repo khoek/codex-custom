@@ -865,10 +865,10 @@ index 0000000000..ba1132a852
 +mod tests;
 diff --git a/codex-rs/login/src/auth/credential_lock_tests.rs b/codex-rs/login/src/auth/credential_lock_tests.rs
 new file mode 100644
-index 0000000000..cdfc62e54b
+index 0000000000..307c475f9c
 --- /dev/null
 +++ b/codex-rs/login/src/auth/credential_lock_tests.rs
-@@ -0,0 +1,449 @@
+@@ -0,0 +1,456 @@
 +use std::env;
 +use std::fs;
 +#[cfg(unix)]
@@ -999,6 +999,13 @@ index 0000000000..cdfc62e54b
 +            })
 +            .unwrap_or_else(|_| panic!("fresh process must have no credential locks"));
 +        crate::auth::storage::set_auth_file_override(auth_file.clone()).unwrap();
++        let storage = crate::auth::storage::create_auth_storage(
++            home.clone(),
++            AuthCredentialsStoreMode::Keyring,
++            AuthKeyringBackendKind::default(),
++        );
++        storage.saved_accounts.set_enabled(/*enabled*/ true);
++        assert!(!storage.saved_accounts_enabled());
 +        let auth = serde_json::from_value(serde_json::json!({
 +            "auth_mode": "apikey",
 +            "OPENAI_API_KEY": "test-managed-storage-key"
@@ -1319,10 +1326,10 @@ index 0000000000..cdfc62e54b
 +    assert!(status.success(), "lock helper failed with {status}");
 +}
 diff --git a/codex-rs/login/src/auth/manager.rs b/codex-rs/login/src/auth/manager.rs
-index 5f05ec3347..49360eb69e 100644
+index 9d39c881a7..4245857923 100644
 --- a/codex-rs/login/src/auth/manager.rs
 +++ b/codex-rs/login/src/auth/manager.rs
-@@ -58,6 +58,7 @@ use super::change_state::AuthChangeState;
+@@ -64,6 +64,7 @@ use super::change_state::AuthChangeState;
  use super::change_state::AuthOwner;
  use super::change_state::same_login;
  use super::change_state::same_owner;
@@ -1330,17 +1337,17 @@ index 5f05ec3347..49360eb69e 100644
  use super::external_bearer::BearerTokenRefresher;
  use super::revoke::revoke_auth_tokens;
  use super::workload_identity::WorkloadIdentityExternalAuth;
-@@ -1033,6 +1034,7 @@ fn persist_agent_identity_record(
-     storage: &Arc<dyn AuthStorageBackend>,
+@@ -1040,6 +1041,7 @@ fn persist_agent_identity_record(
+     storage: &Arc<CommittedStorage>,
      record: AgentIdentityAuthRecord,
  ) -> std::io::Result<()> {
 +    let _mutation_guard = credential_lock::acquire_configured_mutation()?;
      let _commit = storage.lock_for_write()?;
      let mut guard = auth_dot_json
          .lock()
-@@ -1092,7 +1094,11 @@ pub fn logout(
-     auth_credentials_store_mode: AuthCredentialsStoreMode,
+@@ -1114,7 +1116,11 @@ fn logout_store(
      keyring_backend_kind: AuthKeyringBackendKind,
+     grants: Option<&mut Vec<AuthDotJson>>,
  ) -> std::io::Result<bool> {
 -    if auth_credentials_store_mode == AuthCredentialsStoreMode::File && !codex_home.try_exists()? {
 +    let _mutation_guard = credential_lock::acquire_configured_mutation()?;
@@ -1351,15 +1358,15 @@ index 5f05ec3347..49360eb69e 100644
          return Ok(false);
      }
      let storage = create_auth_storage(
-@@ -1271,6 +1277,7 @@ pub fn save_auth(
-     auth_credentials_store_mode: AuthCredentialsStoreMode,
+@@ -1307,6 +1313,7 @@ pub(crate) fn save_auth_with_policy(
      keyring_backend_kind: AuthKeyringBackendKind,
+     saved_accounts: SavedAccountPolicy,
  ) -> std::io::Result<()> {
 +    let _mutation_guard = credential_lock::acquire_configured_mutation()?;
-     let storage = create_auth_storage(
+     let mut storage = create_auth_storage(
          codex_home.to_path_buf(),
          auth_credentials_store_mode,
-@@ -1875,20 +1882,30 @@ async fn request_chatgpt_token_refresh(
+@@ -1961,20 +1968,30 @@ async fn request_chatgpt_token_refresh(
                  return Err(denied.into());
              }
              let status = rejection.status;
@@ -1395,7 +1402,7 @@ index 5f05ec3347..49360eb69e 100644
                  )))
              }
          }
-@@ -1899,10 +1916,7 @@ async fn request_chatgpt_token_refresh(
+@@ -1985,10 +2002,7 @@ async fn request_chatgpt_token_refresh(
      }
  }
  
@@ -1407,7 +1414,7 @@ index 5f05ec3347..49360eb69e 100644
      let normalized_code = code.map(str::to_ascii_lowercase);
      let reason = match normalized_code.as_deref() {
          Some("refresh_token_expired") => RefreshTokenFailedReason::Expired,
-@@ -1911,10 +1925,6 @@ fn classify_refresh_token_failure(
+@@ -1997,10 +2011,6 @@ fn classify_refresh_token_failure(
          _ => RefreshTokenFailedReason::Other,
      };
  
@@ -1418,7 +1425,7 @@ index 5f05ec3347..49360eb69e 100644
      let message = match reason {
          RefreshTokenFailedReason::Expired => REFRESH_TOKEN_EXPIRED_MESSAGE.to_string(),
          RefreshTokenFailedReason::Exhausted => REFRESH_TOKEN_REUSED_MESSAGE.to_string(),
-@@ -1925,6 +1935,21 @@ fn classify_refresh_token_failure(
+@@ -2011,6 +2021,21 @@ fn classify_refresh_token_failure(
      RefreshTokenFailedError::new(reason, message)
  }
  
@@ -1440,7 +1447,7 @@ index 5f05ec3347..49360eb69e 100644
  #[derive(Deserialize, Clone)]
  struct RefreshResponse {
      id_token: Option<String>,
-@@ -3380,6 +3405,12 @@ impl AuthManager {
+@@ -3503,6 +3528,12 @@ impl AuthManager {
          self.external_auth_provider().is_some()
      }
  
@@ -1453,7 +1460,7 @@ index 5f05ec3347..49360eb69e 100644
      pub fn is_workload_identity_selected(&self) -> bool {
          self.workload_identity_selected
      }
-@@ -3608,6 +3639,16 @@ impl AuthManager {
+@@ -3731,6 +3762,16 @@ impl AuthManager {
          {
              return Ok(());
          }
@@ -1470,7 +1477,7 @@ index 5f05ec3347..49360eb69e 100644
          let expected_account_id = auth_before_reload
              .as_ref()
              .and_then(CodexAuth::get_account_id);
-@@ -3648,6 +3689,41 @@ impl AuthManager {
+@@ -3771,6 +3812,41 @@ impl AuthManager {
                  REFRESH_TOKEN_UNKNOWN_MESSAGE.to_string(),
              ))
          })?;
@@ -1579,7 +1586,7 @@ index 7ea499ff3c..1ecd6f0a02 100644
  pub use auth_headers::AuthHeaders;
  pub use bedrock_access_keys::BedrockAccessKeysAuth;
 diff --git a/codex-rs/login/src/auth/storage.rs b/codex-rs/login/src/auth/storage.rs
-index 5c1a8fc61e..689ff1a7ed 100644
+index f752bbb0f9..9f8f9db55d 100644
 --- a/codex-rs/login/src/auth/storage.rs
 +++ b/codex-rs/login/src/auth/storage.rs
 @@ -16,6 +16,7 @@ use std::path::Path;
@@ -1589,8 +1596,8 @@ index 5c1a8fc61e..689ff1a7ed 100644
 +use std::sync::OnceLock;
  use tracing::warn;
  
- #[path = "storage_error.rs"]
-@@ -164,8 +165,27 @@ impl From<AgentIdentityJwtClaims> for AgentIdentityAuthRecord {
+ mod saved_sessions;
+@@ -174,8 +175,27 @@ impl From<AgentIdentityJwtClaims> for AgentIdentityAuthRecord {
      }
  }
  
@@ -1619,17 +1626,7 @@ index 5c1a8fc61e..689ff1a7ed 100644
  }
  
  pub(super) fn delete_file_if_exists(codex_home: &Path) -> std::io::Result<bool> {
-@@ -258,7 +278,8 @@ impl FileAuthStorage {
- 
- impl AuthStorageBackend for FileAuthStorage {
-     fn persistent_home(&self) -> Option<&Path> {
--        Some(&self.codex_home)
-+        // Managed writes already hold the broker mutation lock, including across refresh.
-+        (!super::credential_lock::is_configured()).then_some(self.codex_home.as_path())
-     }
- 
-     fn load(&self) -> std::io::Result<Option<AuthDotJson>> {
-@@ -289,8 +310,9 @@ impl AuthStorageBackend for FileAuthStorage {
+@@ -381,15 +401,16 @@ impl FileAuthStorage {
          // tempfile::persist only uses MoveFileExW, which rejects that case.
          let (_file, path) = replacement.keep().map_err(|error| error.error)?;
          let mut path = tempfile::TempPath::try_from_path(path)?;
@@ -1639,11 +1636,19 @@ index 5c1a8fc61e..689ff1a7ed 100644
 +        File::open(parent)?.sync_all()?;
          Ok(())
      }
+ }
  
-@@ -712,6 +734,11 @@ fn create_auth_storage_with_store(
+ impl AuthStorageBackend for FileAuthStorage {
+     fn persistent_home(&self) -> Option<&Path> {
+-        Some(&self.codex_home)
++        (!super::credential_lock::is_configured()).then_some(self.codex_home.as_path())
+     }
+ 
+     fn load(&self) -> std::io::Result<Option<AuthDotJson>> {
+@@ -943,6 +964,11 @@ fn create_auth_storage_with_store(
      keyring_store: Arc<dyn KeyringStore>,
      keyring_backend_kind: AuthKeyringBackendKind,
- ) -> Arc<dyn AuthStorageBackend> {
+ ) -> Arc<CommittedStorage> {
 +    let mode = if super::credential_lock::is_configured() {
 +        AuthCredentialsStoreMode::File
 +    } else {
@@ -1652,25 +1657,6 @@ index 5c1a8fc61e..689ff1a7ed 100644
      let commit_home = codex_home.clone();
      let storage: Arc<dyn AuthStorageBackend> = match mode {
          AuthCredentialsStoreMode::File => Arc::new(FileAuthStorage::new(codex_home)),
-@@ -725,11 +752,13 @@ fn create_auth_storage_with_store(
-         )),
-         AuthCredentialsStoreMode::Ephemeral => Arc::new(EphemeralAuthStorage::new(codex_home)),
-     };
--    storage_commit::wrap(
--        storage_telemetry::observe(storage, mode, keyring_backend_kind),
--        commit_home,
--        mode,
--    )
-+    let storage = storage_telemetry::observe(storage, mode, keyring_backend_kind);
-+    if super::credential_lock::is_configured() {
-+        // The broker mutation lock already serializes managed credential commits.
-+        storage
-+    } else {
-+        storage_commit::wrap(storage, commit_home, mode)
-+    }
- }
- 
- fn create_keyring_auth_storage(
 diff --git a/codex-rs/login/src/auth/storage_tests.rs b/codex-rs/login/src/auth/storage_tests.rs
 index 7da2c9c011..0424e837aa 100644
 --- a/codex-rs/login/src/auth/storage_tests.rs
@@ -1702,10 +1688,10 @@ index 7da2c9c011..0424e837aa 100644
  async fn file_storage_round_trips_agent_identity_auth() -> anyhow::Result<()> {
      let codex_home = tempdir()?;
 diff --git a/codex-rs/login/src/lib.rs b/codex-rs/login/src/lib.rs
-index 4c8b272089..abb09a7655 100644
+index 9a9aec3209..a73c4cd290 100644
 --- a/codex-rs/login/src/lib.rs
 +++ b/codex-rs/login/src/lib.rs
-@@ -53,6 +53,7 @@ pub use auth::CLIENT_ID_OVERRIDE_ENV_VAR;
+@@ -54,6 +54,7 @@ pub use auth::CLIENT_ID_OVERRIDE_ENV_VAR;
  pub use auth::CODEX_ACCESS_TOKEN_ENV_VAR;
  pub use auth::CODEX_API_KEY_ENV_VAR;
  pub use auth::CodexAuth;
@@ -1713,8 +1699,8 @@ index 4c8b272089..abb09a7655 100644
  pub use auth::ExternalAuth;
  pub use auth::ExternalAuthFuture;
  pub use auth::ExternalAuthRefreshContext;
-@@ -64,6 +65,8 @@ pub use auth::RefreshTokenError;
- pub use auth::RequestAuthChange;
+@@ -69,6 +70,8 @@ pub use auth::SavedSessionMetadata;
+ pub use auth::SavedWorkspace;
  pub use auth::UnauthorizedRecovery;
  pub use auth::WorkloadIdentityAccount;
 +pub use auth::auth_file_path;
@@ -1722,7 +1708,7 @@ index 4c8b272089..abb09a7655 100644
  pub use auth::default_client;
  pub use auth::enforce_login_restrictions;
  pub use auth::is_workload_identity_selected;
-@@ -74,10 +77,13 @@ pub use auth::login_with_bedrock_access_keys;
+@@ -79,10 +82,13 @@ pub use auth::login_with_bedrock_access_keys;
  pub use auth::login_with_bedrock_api_key;
  pub use auth::logout;
  pub use auth::logout_with_revoke;
@@ -1890,3 +1876,48 @@ index 8cd7524626..af61ae8add 100644
  
      let stored = ctx.load_auth()?;
      assert_eq!(stored, initial_auth);
+diff --git a/codex-rs/login/src/auth/storage_commit.rs b/codex-rs/login/src/auth/storage_commit.rs
+index 9e3b6e6a5f..81883b4246 100644
+--- a/codex-rs/login/src/auth/storage_commit.rs
++++ b/codex-rs/login/src/auth/storage_commit.rs
+@@ -3,6 +3,7 @@
+ //! The stable sidecar is never renamed or removed; network requests never hold it.
+ 
+ use super::*;
++use crate::auth::credential_lock;
+ use std::fs::OpenOptions;
+ use std::fs::TryLockError;
+ use std::time::Duration;
+@@ -45,6 +46,10 @@ impl SavedAccountPolicy {
+     }
+ 
+     fn decision(&self) -> Option<bool> {
++        // A broker slot belongs to one login. The broker owns account selection.
++        if credential_lock::is_configured() {
++            return Some(false);
++        }
+         *self
+             .decision
+             .read()
+@@ -62,7 +67,8 @@ pub(in crate::auth) struct CommittedStorage {
+ 
+ impl CommittedStorage {
+     pub(in crate::auth) fn lock(&self) -> std::io::Result<Option<File>> {
+-        if self.mode == AuthCredentialsStoreMode::Ephemeral {
++        // Managed commits already hold the broker mutation lock, including across refresh.
++        if credential_lock::is_configured() || self.mode == AuthCredentialsStoreMode::Ephemeral {
+             return Ok(None);
+         }
+         let auth_file = get_auth_file(&self.home);
+@@ -275,7 +281,10 @@ impl CommittedStorage {
+         // Linearize this no-op before any concurrent creator, without creating
+         // a directory just to leave a lock behind. Secure stores may still have
+         // credentials even when the directory is absent and must take the lock.
+-        if self.mode == AuthCredentialsStoreMode::File && !self.home.try_exists()? {
++        if !credential_lock::is_configured()
++            && self.mode == AuthCredentialsStoreMode::File
++            && !self.home.try_exists()?
++        {
+             return Ok(false);
+         }
+         let _guard = self.lock()?;
