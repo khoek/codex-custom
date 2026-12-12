@@ -7,7 +7,7 @@ index 69e70f89f5..e12c87161f 100644
  
  [workspace.package]
 -version = "0.0.0"
-+version = "0.178.0-k.3c2206da"
++version = "0.178.0-k.24231465"
  # Track the edition for all workspace crates in one place. Individual
  # crates can still override this value, but keeping it here means new
  # crates created with `cargo new -w ...` automatically inherit the 2024
@@ -20,7 +20,7 @@ index f2a7e97d2b..b1f49fff64 100644
  expression: stdout
  ---
 -Codex Doctor v0.0.0
-+Codex Doctor v0.178.0-k.3c2206da
++Codex Doctor v0.178.0-k.24231465
  
  Notes
     [XX] config       config could not be loaded - Fix the reported config error, then rerun codex doctor.
@@ -33,7 +33,7 @@ index 996f43b992..145803664e 100644
  expression: stdout
  ---
 -Codex Doctor v0.0.0
-+Codex Doctor v0.178.0-k.3c2206da
++Codex Doctor v0.178.0-k.24231465
  
  Configuration
    [ok] config       loaded

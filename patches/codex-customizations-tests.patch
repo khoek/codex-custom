@@ -1300,7 +1300,7 @@ index 59c6b93c7e..cabb65d588 100644
                  Update daemon and exit Codex?
 -                Use this CLI package v0.0.0 from /x/cli-build/bin/codex. Copy the
 -                complete package and pin it against automatic updates.
-+                Use this CLI package v0.178.0-k.3c2206da from /x/cli-build/bin/
++                Use this CLI package v0.178.0-k.24231465 from /x/cli-build/bin/
 +                codex. Copy the complete package and pin it against automatic
 +                updates.
                  This may restart the daemon and interrupt active or queued work.
@@ -1315,7 +1315,7 @@ index 789d6e4bda..57fd2b0ea6 100644
  enabled:
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  
  
@@ -1324,7 +1324,7 @@ index 789d6e4bda..57fd2b0ea6 100644
  disabled:
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  
  
@@ -1337,7 +1337,7 @@ index 8aa1bca71b..8965fce2b5 100644
  ---
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       <thread cwd>
  
  
@@ -1682,7 +1682,7 @@ index b3e67c6251..ff68e421db 100644
  • This conversation is unavailable. Its cached transcript and draft remain here; input is paused. Open the agent picker or return to the parent to continue.
  ⚠ A background Codex service is running v2.0.0, different from your Codex CLI
 -  v0.0.0.
-+  v0.178.0-k.3c2206da.
++  v0.178.0-k.24231465.
  › unavailable draft
 diff --git a/codex-rs/tui/src/app/tests/snapshots/codex_tui__app__tests__navigation_reconnect__daemon_command_center_vanished_rename.snap b/codex-rs/tui/src/app/tests/snapshots/codex_tui__app__tests__navigation_reconnect__daemon_command_center_vanished_rename.snap
 index ce63b6be66..842bd86d83 100644
@@ -1693,7 +1693,7 @@ index ce63b6be66..842bd86d83 100644
                                                            │
                                                            │
 -  Service v2.0.0 ≠ Codex CLI v0.0.0 · /daemon
-+  Service v2.0.0 ≠ Codex CLI v0.178.0-k.3c2206da · /daemon
++  Service v2.0.0 ≠ Codex CLI v0.178.0-k.24231465 · /daemon
 diff --git a/codex-rs/tui/src/app/tests/snapshots/codex_tui__app__tests__realtime_requests__voice_buffered_replay_reconciles_captions.snap b/codex-rs/tui/src/app/tests/snapshots/codex_tui__app__tests__realtime_requests__voice_buffered_replay_reconciles_captions.snap
 index 310d04adbf..d2b1a45585 100644
 --- a/codex-rs/tui/src/app/tests/snapshots/codex_tui__app__tests__realtime_requests__voice_buffered_replay_reconciles_captions.snap
@@ -1703,7 +1703,7 @@ index 310d04adbf..d2b1a45585 100644
  ---
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  
  › buffered question
@@ -1716,7 +1716,7 @@ index c00f954bba..07402da3c4 100644
  ---
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  • Earlier answer
  • spoken complete
@@ -1729,7 +1729,7 @@ index 37b78583cf..7a10812196 100644
    ? for shortcuts
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  
  › spoken partial completed
@@ -1742,7 +1742,7 @@ index ac226db60f..1c4cdf0359 100644
  ---
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  
  › show <code> & tests
@@ -1771,7 +1771,7 @@ index 6a47bf2b72..26b97070c3 100644
  expression: "normalize_snapshot_paths(render_bottom_popup(&app.chat_widget, 80))"
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  
  
@@ -1784,7 +1784,7 @@ index d39259c65b..b7d9ad0361 100644
  80 columns
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  
  • Conversation continues here.
@@ -1793,7 +1793,7 @@ index d39259c65b..b7d9ad0361 100644
  32 columns
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3…
++  >_ OpenAI Codex (v0.178.0-k.2…
       /tmp/project
  
  • Conversation continues here.
@@ -2311,7 +2311,7 @@ index a9dd9cac78..bf2bd03f0c 100644
 -│ https://github.com/openai/codex/releases/latest │
 -╰─────────────────────────────────────────────────╯
 +╭──────────────────────────────────────────────────╮
-+│ ✨ Update available! 0.178.0-k.3c2206da -> 9.9.9 │
++│ ✨ Update available! 0.178.0-k.24231465 -> 9.9.9 │
 +│ Run pnpm add -g @openai/codex to update.         │
 +│                                                  │
 +│ See full release notes:                          │
@@ -2326,7 +2326,7 @@ index e5cc9a0cec..99a969c398 100644
  ---
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  
    Tip: Model just became available
@@ -2339,7 +2339,7 @@ index 8f1548cf88..234ab9ccc6 100644
  ---
  ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 -│ ✨ Update available! 0.0.0 -> 9.9.9                                                                        │
-+│ ✨ Update available! 0.178.0-k.3c2206da -> 9.9.9                                                           │
++│ ✨ Update available! 0.178.0-k.24231465 -> 9.9.9                                                           │
  │ Run sh -c 's=$(curl -fsSL https://chatgpt.com/codex/install.sh) && CODEX_NON_INTERACTIVE=1 eval "$s"' to   │
  │ update.                                                                                                    │
  │                                                                                                            │
@@ -2352,7 +2352,7 @@ index fb15a05775..af2d24bb9c 100644
  ---
  ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 -│ ✨ Update available! 0.0.0 -> 9.9.9                                                                        │
-+│ ✨ Update available! 0.178.0-k.3c2206da -> 9.9.9                                                           │
++│ ✨ Update available! 0.178.0-k.24231465 -> 9.9.9                                                           │
  │ Run powershell -ExecutionPolicy Bypass -c '$env:CODEX_NON_INTERACTIVE=1; irm                               │
  │ https://chatgpt.com/codex/install.ps1 | iex' to update.                                                    │
  │                                                                                                            │
@@ -2423,7 +2423,7 @@ index 53c8053051..a784e7533c 100644
 -  Update available · 0.0.0
 -  → 9.9.9
 +  Update available ·
-+  0.178.0-k.3c2206da →
++  0.178.0-k.24231465 →
 +  9.9.9
    Release notes:
    https://github.com/opena
@@ -2440,7 +2440,7 @@ index b547642270..d6ed0a92b7 100644
  ---
  
 -  Update available · 0.0.0 → 9.9.9
-+  Update available · 0.178.0-k.3c2206da → 9.9.9
++  Update available · 0.178.0-k.24231465 → 9.9.9
    Release notes: https://github.com/openai/codex/releases/latest
  
  › 1. Update now (runs `npm install -g @openai/codex`)                           
@@ -2453,7 +2453,7 @@ index c19e1d65f5..220b015353 100644
  expression: rendered
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Model:           gpt-5.6-sol (reasoning none, summaries auto)
    Model provider:  server-ollama
@@ -2466,7 +2466,7 @@ index 5f2ae9ef3c..cee7eb300a 100644
  expression: rendered
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2479,7 +2479,7 @@ index e9c8082a19..42fbcb51e1 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2492,7 +2492,7 @@ index 75bb54e343..e6d830217f 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2505,7 +2505,7 @@ index ca64854f08..6bd9301cf1 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2518,7 +2518,7 @@ index 4392d3d509..2da3cc5210 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2531,7 +2531,7 @@ index 6bec06a285..a38f68ce15 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2544,7 +2544,7 @@ index bac7856e4b..40955ec382 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2557,7 +2557,7 @@ index 5d124a64a3..19a72e71c8 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2570,7 +2570,7 @@ index d433e6ce94..0c10d5eafe 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2583,7 +2583,7 @@ index 5458c2b88a..9d380d732b 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2596,7 +2596,7 @@ index e46e0003a4..d490103eb9 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2609,7 +2609,7 @@ index d1a18af5e9..9f30955e6f 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2622,7 +2622,7 @@ index 6273cb3aa5..1eaa6c95de 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2635,7 +2635,7 @@ index 8ba83b932d..202a27d427 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2648,7 +2648,7 @@ index eeda71edc4..3583327bc3 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2661,7 +2661,7 @@ index 7a91295ca2..8512be996f 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2674,7 +2674,7 @@ index 404e61cf78..4f2f08612f 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage
    for up-to-date
@@ -2687,7 +2687,7 @@ index c57faf1f93..e779cba8f4 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2700,7 +2700,7 @@ index ab8dfc127a..7f5e371c61 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2713,7 +2713,7 @@ index 049fde6d77..02970e0ba5 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2726,7 +2726,7 @@ index 9af6069494..77ee841e70 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for
    up-to-date
@@ -2759,10 +2759,10 @@ index de50d83c4d..76f76ed2cf 100644
  ---
                                                                                                                         │ reviewer      ×                                      +  ›
 -  >_ OpenAI Codex (v0.0.0)                                                                                             │esc close · Watch only
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)                                                                                │esc close · Watch only
++  >_ OpenAI Codex (v0.178.0-k.24231465)                                                                                │esc close · Watch only
       /tmp/project                                                                                                      │
 -                                                                                                                       │  >_ OpenAI Codex (v0.0.0)
-+                                                                                                                       │  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++                                                                                                                       │  >_ OpenAI Codex (v0.178.0-k.24231465)
  • Started `/root/reviewer`                                                                                             │     /
                                                                                                                         │
                                                                                                                         │
@@ -2775,7 +2775,7 @@ index 12a573a7ee..e04e31b400 100644
          insta::allow_duplicates! {
              insta::assert_snapshot!(normalize_snapshot_paths(history).trim(), @"
 -            >_ OpenAI Codex (v0.0.0)
-+            >_ OpenAI Codex (v0.178.0-k.3c2206da)
++            >_ OpenAI Codex (v0.178.0-k.24231465)
                   /tmp/project
              ");
          }
@@ -2788,7 +2788,7 @@ index 19a8abf40b..1609e4fcda 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2801,7 +2801,7 @@ index 29a1b46080..67317c04d5 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2814,7 +2814,7 @@ index d562f7518a..56670089ae 100644
  expression: sanitized
  ---
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
  
    Visit https://chatgpt.com/settings/usage for up-to-date
    information on rate limits and credits
@@ -2933,7 +2933,7 @@ index 81757d4393..e3411c2547 100644
  expression: "terminal.screen_contents().lines().filter(|line|\nline.contains(\"palette-draft\") ||\nline.contains(\"PNG ·\")).map(str::trim_end).collect::<Vec<_>>().join(\"\\n\")"
  ---
 -  >_ OpenAI Codex (v0.0.0)                                                     │ PNG · 32 × 24
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)                                        │ PNG · 32 × 24
++  >_ OpenAI Codex (v0.178.0-k.24231465)                                        │ PNG · 32 × 24
  › palette-draft                                                                │
 diff --git a/codex-rs/tui/src/app/snapshots/codex_tui__app__tests__owned_prompt_revert_retained_history.snap b/codex-rs/tui/src/app/snapshots/codex_tui__app__tests__owned_prompt_revert_retained_history.snap
 index 0471921bc2..de7af77e36 100644
@@ -2944,7 +2944,7 @@ index 0471921bc2..de7af77e36 100644
  ---
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  
  
@@ -2957,7 +2957,7 @@ index bc30d9b583..cacb8b6abc 100644
  Draft
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  
    To get started, describe a task or try one of these commands:
@@ -2966,7 +2966,7 @@ index bc30d9b583..cacb8b6abc 100644
  Submitted
  
 -  >_ OpenAI Codex (v0.0.0)
-+  >_ OpenAI Codex (v0.178.0-k.3c2206da)
++  >_ OpenAI Codex (v0.178.0-k.24231465)
       /tmp/project
  
  
