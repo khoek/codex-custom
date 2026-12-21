@@ -1,16 +1,15 @@
 diff --git a/codex-rs/linux-sandbox/src/bwrap.rs b/codex-rs/linux-sandbox/src/bwrap.rs
-index 8e2069e2a0..d1b7b4aa8e 100644
+index 0b4e58d5c8..2cbc74438e 100644
 --- a/codex-rs/linux-sandbox/src/bwrap.rs
 +++ b/codex-rs/linux-sandbox/src/bwrap.rs
-@@ -727,6 +727,7 @@ pub(crate) fn create_filesystem_plan(
-         bwrap_args.args.push(path_to_string(mount_root));
-         bwrap_args.args.push(path_to_string(mount_root));
-         let mut parents = BTreeSet::new();
-+        let file_mount = fs::metadata(mount_root)?.is_file();
-         let mut read_only_mounts = IndexSet::new();
-         for writable_root in aliases {
-             let root = writable_root.root.as_path();
-@@ -749,10 +750,13 @@ pub(crate) fn create_filesystem_plan(
+@@ -851,5 +851,6 @@ pub(crate) fn create_filesystem_plan(
+         synthetic_roots.retain(|path| !path.starts_with(mount_root));
+         let pinned = &sources.grants[aliases[0].root.as_path()];
++        let file_mount = pinned.file.metadata()?.is_file();
+         let bind = Op::Write(Source::Fd(Arc::clone(&pinned.file))).at(mount_root);
+         sources.bind(&mut bwrap_args.mounts, bind)?;
+         let mut missing_parents = HashSet::new();
+@@ -901,10 +902,13 @@ pub(crate) fn create_filesystem_plan(
                  });
                  *deferred_by_path.entry(target).or_insert(false) |= deferred;
              }

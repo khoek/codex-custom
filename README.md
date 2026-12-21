@@ -1,7 +1,7 @@
 # codex-custom
 
 This repository pins the upstream [OpenAI Codex](https://github.com/openai/codex)
-repository as a submodule at commit `24231465b3b2fe42b283303dbbe7d4765f8c9801`
+repository as a submodule at commit `bbbd405283202f44a80ebe5efae8f9d0ba8881c6`
 from upstream `main`. The custom version is `0.178.0-k.24231465`. It carries a
 small, ordered patch series:
 
@@ -252,9 +252,10 @@ The installer supports native arm64 and x86_64 builds on macOS and Linux. It:
 2. creates a disposable Git worktree and applies the patches in order there,
    keeping the pinned submodule clean even when Cargo refreshes a release
    lockfile;
-3. uses Codex's canonical package builder to include `codex-code-mode-host`,
-   `codex-exec-server`, `rg`, and, on Linux, `bwrap`, with verified
-   Codex-published V8 sandbox archives and bindings;
+3. verifies the published V8 sandbox archive and Rust bindings against the
+   pinned checkout's checksums, then supplies them to Codex's canonical package
+   builder so local builds can include `codex-code-mode-host` without Bazel.
+   The package also includes `codex-exec-server`, `rg`, and, on Linux, `bwrap`;
 4. builds with release debug information disabled to reduce peak disk use during linking,
    then strips the three packaged Codex binaries;
 5. restores the submodule to its clean pinned state, including after failures;
@@ -299,14 +300,14 @@ git -C codex apply "$patch_bundle"
 rm -f -- "$patch_bundle"
 ```
 
-Build a native package with the canonical builder, which downloads and verifies
-the matching V8 sandbox archive and bindings before building all three Codex binaries:
+Build a native package with the same verified V8 inputs as the installer.
+The wrapper takes the target triple first and passes the remaining arguments to
+the upstream package builder.
 
 ```sh
 CODEX_REPO_ROOT="$PWD/codex" \
 CARGO_PROFILE_RELEASE_DEBUG=0 \
-python3 codex/scripts/build_codex_package.py \
-    --target "$(rustc -vV | sed -n 's/^host: //p')" \
+python3 build-package.py "$(rustc -vV | sed -n 's/^host: //p')" \
     --variant codex \
     --cargo-profile release \
     --package-dir "$PWD/codex-package"

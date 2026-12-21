@@ -170,10 +170,10 @@ index 24cf841704..2a23f96ac1 100644
          self.send_event(turn_context, event).await;
      }
 diff --git a/codex-rs/protocol/src/error.rs b/codex-rs/protocol/src/error.rs
-index 4230cddcd4..33dd096bef 100644
+index b447cd6859..10ea8ec024 100644
 --- a/codex-rs/protocol/src/error.rs
 +++ b/codex-rs/protocol/src/error.rs
-@@ -116,6 +116,7 @@ pub struct CodexErr {
+@@ -113,6 +113,7 @@ pub struct CodexErr {
  enum RetryPolicy {
      Never,
      ServerDirected,
@@ -181,7 +181,7 @@ index 4230cddcd4..33dd096bef 100644
      Backoff,
      FallBackToHttp,
  }
-@@ -521,6 +522,10 @@ impl CodexErr {
+@@ -524,6 +525,10 @@ impl CodexErr {
          match self.retry_policy() {
              RetryPolicy::Never => None,
              RetryPolicy::ServerDirected => self.server_retry_delay(),
@@ -192,7 +192,7 @@ index 4230cddcd4..33dd096bef 100644
              RetryPolicy::Backoff | RetryPolicy::FallBackToHttp => Some(
                  self.server_retry_delay()
                      .unwrap_or_else(|| backoff(retry_count)),
-@@ -546,7 +551,6 @@ impl CodexErr {
+@@ -549,7 +554,6 @@ impl CodexErr {
              | CodexErrorDetails::Fatal(_)
              | CodexErrorDetails::UsageAccountingFailed(_)
              | CodexErrorDetails::UsageNotIncluded
@@ -200,9 +200,9 @@ index 4230cddcd4..33dd096bef 100644
              | CodexErrorDetails::APISpendLimitExceeded(_)
              | CodexErrorDetails::GatewaySpendLimitExceeded { .. }
              | CodexErrorDetails::InvalidImageRequest()
-@@ -575,13 +579,15 @@ impl CodexErr {
-             | CodexErrorDetails::WorkspaceAccessDenied(_)
+@@ -579,13 +583,15 @@ impl CodexErr {
              | CodexErrorDetails::AccessProgramNotEnabled(_)
+             | CodexErrorDetails::StrongSessionRequired(_)
              | CodexErrorDetails::MisalignmentPolicyViolation { .. } => RetryPolicy::Never,
 -            CodexErrorDetails::ServerOverloaded
 -            | CodexErrorDetails::PolicyCapacityUnavailable
@@ -220,10 +220,10 @@ index 4230cddcd4..33dd096bef 100644
              | CodexErrorDetails::RequestTimeout
              | CodexErrorDetails::UnexpectedStatus(_)
 diff --git a/codex-rs/tui/src/app/background_requests.rs b/codex-rs/tui/src/app/background_requests.rs
-index 94bcdcfd0e..122e8c6968 100644
+index 038496a77d..2ec3514495 100644
 --- a/codex-rs/tui/src/app/background_requests.rs
 +++ b/codex-rs/tui/src/app/background_requests.rs
-@@ -185,7 +185,7 @@ impl App {
+@@ -235,7 +235,7 @@ impl App {
          };
          let params = GetAccountRateLimitsParams {
              thread_id: thread_id.map(|id| id.to_string()),
@@ -232,8 +232,8 @@ index 94bcdcfd0e..122e8c6968 100644
              exclude_reset_credit_details: origin == RateLimitRefreshOrigin::Periodic,
          };
          let request_handle = app_server.request_handle();
-@@ -975,7 +975,7 @@ async fn fetch_account_rate_limits(
-             },
+@@ -1149,7 +1149,7 @@ async fn fetch_account_rate_limits(
+             params,
          )
      };
 -    let response = match read(Some(params)).await {
@@ -241,7 +241,7 @@ index 94bcdcfd0e..122e8c6968 100644
          Err(TypedRequestError::Server { source: error, .. })
              if matches!(source, RateLimitSource::Provider { .. })
                  && error
-@@ -999,6 +999,21 @@ async fn fetch_account_rate_limits(
+@@ -1173,6 +1173,21 @@ async fn fetch_account_rate_limits(
          result => result,
      }
      .map_err(|_| RateLimitReadError::Failed("account/rateLimits/read failed in TUI".into()))?;
@@ -264,11 +264,11 @@ index 94bcdcfd0e..122e8c6968 100644
          return Ok(response);
      };
 diff --git a/codex-rs/tui/src/app/input.rs b/codex-rs/tui/src/app/input.rs
-index 2e95be311a..1b0c6d18bd 100644
+index e7d139da96..7b5ea82332 100644
 --- a/codex-rs/tui/src/app/input.rs
 +++ b/codex-rs/tui/src/app/input.rs
-@@ -713,12 +713,11 @@ impl App {
-                 return;
+@@ -794,12 +794,11 @@ impl App {
+                 return KeyAction::Recover(thread_id);
              }
          }
 -        // Some terminals, especially on macOS, encode Option+Left/Right as Option+b/f unless

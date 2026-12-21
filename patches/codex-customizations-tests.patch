@@ -1,5 +1,5 @@
 diff --git a/codex-rs/codex-api/src/api_bridge_tests.rs b/codex-rs/codex-api/src/api_bridge_tests.rs
-index c0637a2d75..7620bf3069 100644
+index 8a3bea7088..457b03a114 100644
 --- a/codex-rs/codex-api/src/api_bridge_tests.rs
 +++ b/codex-rs/codex-api/src/api_bridge_tests.rs
 @@ -39,18 +39,16 @@ async fn http_policy_capacity_preserves_retry_advice_and_terminal_behavior() {
@@ -31,16 +31,16 @@ index c0637a2d75..7620bf3069 100644
          }
      }
  }
-@@ -128,7 +126,7 @@ async fn http_retry_deadline_survives_mapping_and_respects_terminal_errors() {
-     for (status, code, retryable) in [
-         (503, "server_is_overloaded", true),
+@@ -130,7 +128,7 @@ async fn http_retry_deadline_survives_mapping_and_respects_terminal_errors() {
+         (403, "daybreak_red_strong_session_required", false),
+         (503, "daybreak_red_strong_session_required", true),
          (429, "rate_limit_exceeded", true),
 -        (429, "insufficient_quota", false),
 +        (429, "insufficient_quota", true),
          (429, "usage_limit_reached", false),
          (400, "cyber_policy", false),
      ] {
-@@ -149,7 +147,7 @@ async fn http_retry_deadline_survives_mapping_and_respects_terminal_errors() {
+@@ -151,7 +149,7 @@ async fn http_retry_deadline_survives_mapping_and_respects_terminal_errors() {
              retryable.then_some(Duration::from_secs(6)),
              "{code}",
          );
@@ -49,7 +49,7 @@ index c0637a2d75..7620bf3069 100644
              assert_eq!(
                  (
                      error.to_codex_protocol_error(),
-@@ -177,7 +175,7 @@ fn map_http_error_classifies_provider_codes() {
+@@ -179,7 +177,7 @@ fn map_http_error_classifies_provider_codes() {
              503,
              "server_is_overloaded",
              CodexErrorInfo::ServerOverloaded,

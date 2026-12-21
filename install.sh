@@ -271,8 +271,7 @@ printf 'Building codex %s with customization %s...\n' "$commit_display" "$patch_
 CODEX_REPO_ROOT="$build_tree" \
 CARGO_TARGET_DIR="$codex_dir/codex-rs/target" \
 CARGO_PROFILE_RELEASE_DEBUG=0 \
-python3 "$build_tree/scripts/build_codex_package.py" \
-    --target "$target" \
+python3 "$repo_dir/build-package.py" "$target" \
     --variant codex \
     --cargo-profile release \
     --package-dir "$package_dir" \

@@ -1,16 +1,16 @@
 diff --git a/codex-rs/tui/src/app/event_dispatch.rs b/codex-rs/tui/src/app/event_dispatch.rs
-index bc188311c7..19b9f4e7bf 100644
+index 1675357ff8..616e53f71b 100644
 --- a/codex-rs/tui/src/app/event_dispatch.rs
 +++ b/codex-rs/tui/src/app/event_dispatch.rs
-@@ -730,6 +730,9 @@ impl App {
+@@ -620,6 +620,9 @@ impl App {
              AppEvent::RawOutputModeChanged { enabled } => {
                  self.apply_raw_output_mode(tui, enabled, /*notify*/ false);
              }
 +            AppEvent::RingTerminalBell => {
 +                tui.ring_bell();
 +            }
-             AppEvent::ImplementPlanInFreshSession { plan } => {
-                 crate::boxed_future!(self.implement_plan_in_fresh_session(tui, app_server, plan)).await?;
+             AppEvent::OpenResumePicker => {
+                 self.pending_open_resume_picker = true;
              }
 diff --git a/codex-rs/tui/src/app_event.rs b/codex-rs/tui/src/app_event.rs
 index 45f4e11a0a..1989792ab9 100644
@@ -50,17 +50,17 @@ index 18c7a19586..2efd96593b 100644
      let rendered = lines_to_single_string(&cells[0]);
      assert!(rendered.contains("This content can’t be shown"));
 diff --git a/codex-rs/tui/src/chatwidget/turn_runtime.rs b/codex-rs/tui/src/chatwidget/turn_runtime.rs
-index 51fc19c527..efc91fdc39 100644
+index 981325c6ea..0dac633ab5 100644
 --- a/codex-rs/tui/src/chatwidget/turn_runtime.rs
 +++ b/codex-rs/tui/src/chatwidget/turn_runtime.rs
-@@ -466,6 +466,7 @@ impl ChatWidget {
+@@ -515,6 +515,7 @@ impl ChatWidget {
      }
  
      pub(super) fn on_cyber_policy_error(&mut self) {
 +        self.app_event_tx.send(AppEvent::RingTerminalBell);
          let notice = self.cyber_policy_notice();
-         self.input_queue.submit_pending_steers_after_interrupt = false;
-         self.finalize_turn();
+         let action = self.daybreak_refusal_action(&notice);
+         let title = if matches!(notice, crate::daybreak::Notice::SwitchModel(_)) {
 diff --git a/codex-rs/tui/src/notifications/mod.rs b/codex-rs/tui/src/notifications/mod.rs
 index 577d328ad6..3aa650da66 100644
 --- a/codex-rs/tui/src/notifications/mod.rs
